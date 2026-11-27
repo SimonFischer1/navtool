@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NavTool · Rechenblatt</title>
+  <meta name="theme-color" content="#08050c">
+  <link rel="icon" type="image/png" href="/pic/allgemein/icon-192.png">
+  <link rel="stylesheet" href="/assets/navtool-global.css">
+  <style>
+    :root {
+      --nt-bg: #08050c;
+      --nt-panel: rgba(16,11,26,.82);
+      --nt-panel-strong: rgba(20,13,33,.96);
+      --nt-text: #f2eef9;
+      --nt-muted: #877e97;
+      --nt-teal: #7cf2b6;
+      --nt-line: rgba(124,242,182,.14);
+      --nt-line-strong: rgba(124,242,182,.32);
+      --nt-warn: #ffb454;
+      --nt-bad: #ff7070;
+      --nt-ok: #7cf2b6;
+      --nt-shadow: rgba(0,0,0,.18);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--nt-bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 8%, rgba(124,242,182,.06), transparent 22%),
+        radial-gradient(circle at 82% 18%, rgba(124,242,182,.05), transparent 20%),
+        var(--nt-bg);
+      color: var(--nt-text);
+      font: 400 16px/1.6 Inter, system-ui, sans-serif;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(124,242,182,.02) 1px, transparent 1px), linear-gradient(90deg, rgba(124,242,182,.018) 1px, transparent 1px);
+      background-size: 42px 42px;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--nt-line);
+      border-radius: 12px;
+      background: rgba(16,11,26,.9);
+      color: var(--nt-text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--nt-teal); box-shadow: 0 0 0 3px rgba(124,242,182,.08); }
+
+    .calc-shell {
+      width: min(1240px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+    .calc-topbar {
+      width: min(1240px, calc(100% - 28px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 74px;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 10px; border: 1px solid var(--nt-line-strong); border-radius: 999px;
+      background: rgba(16,11,26,.8); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--nt-muted);
+    }
+    .status-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--nt-ok); box-shadow: 0 0 12px var(--nt-ok); }
+
+    .calc-layout {
+      display: grid;
+      grid-template-columns: 290px minmax(0,1fr);
+      gap: 36px;
+      margin-top: 18px;
+    }
+    .sidebar {
+      padding: 12px 0 0;
+    }
+    .calc-brand {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--nt-teal);
+      margin-bottom: 6px;
+    }
+    .sidebar h2 {
+      margin: 0;
+      font-size: clamp(32px, 3.5vw, 56px);
+      line-height: 1;
+      letter-spacing: -0.06em;
+    }
+    .sidebar p {
+      margin: 14px 0 18px;
+      color: var(--nt-muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .tool-search {
+      width: 100%;
+      margin-bottom: 18px;
+    }
+    .tool-list {
+      display: grid;
+      gap: 8px;
+    }
+    .tool-item {
+      width: 100%;
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      background: transparent;
+      color: var(--nt-text);
+      text-align: left;
+      border-radius: 10px;
+      padding: 12px 12px 10px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .tool-item:hover { background: rgba(124,242,182,.04); }
+    .tool-item.active {
+      background: rgba(124,242,182,.08);
+      border-color: var(--nt-teal);
+      border-left-color: var(--nt-teal);
+    }
+    .tool-item strong { display: block; font-size: 15px; font-weight: 800; }
+    .tool-item small { display: block; color: var(--nt-muted); margin-top: 4px; font-size: 12px; }
+
+    .main-panel {
+      min-width: 0;
+    }
+    .top-card {
+      border: 1px solid var(--nt-line-strong);
+      border-radius: 18px;
+      padding: 20px 18px;
+      background: linear-gradient(180deg, rgba(21,14,33,.96), rgba(16,11,26,.82));
+      box-shadow: 0 18px 40px rgba(0,0,0,.12);
+      position: relative;
+      overflow: hidden;
+    }
+    .top-card::before {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: -26px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124,242,182,.18), transparent 70%);
+    }
+    .top-card .eyebrow {
+      color: var(--nt-teal);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-weight: 900;
+    }
+    .top-card h1 {
+      margin: 12px 0 0;
+      font-size: clamp(34px, 4vw, 56px);
+      letter-spacing: -0.06em;
+      line-height: 1;
+    }
+    .top-card p {
+      margin: 8px 0 0;
+      color: var(--nt-muted);
+      font-size: 14px;
+    }
+    .card-grid {
+      margin-top: 18px;
+      border: 1px solid var(--nt-line);
+      border-radius: 18px;
+      background: rgba(16,11,26,.82);
+      padding: 18px;
+    }
+    .calc-form {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 16px 18px;
+    }
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #cabbe3;
+      font-weight: 700;
+    }
+    .result-box {
+      margin-top: 18px;
+      min-height: 70px;
+      border: 1px solid var(--nt-line);
+      border-radius: 14px;
+      background: rgba(8,5,12,.8);
+      padding: 16px 18px;
+      color: var(--nt-muted);
+    }
+    .result-box strong {
+      color: var(--nt-text);
+      font-size: 27px;
+      letter-spacing: -0.04em;
+      font-weight: 900;
+    }
+    .result-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .row-result {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px dashed rgba(124,242,182,.12);
+      padding-bottom: 8px;
+      color: var(--nt-muted);
+    }
+    .row-result:last-child { border-bottom: 0; padding-bottom: 0; }
+    .row-result b {
+      color: var(--nt-teal);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+    .button-row {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .button-row button {
+      border: 0;
+      border-radius: 12px;
+      background: var(--nt-teal);
+      color: #0f071d;
+      min-height: 46px;
+      padding: 0 18px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .button-row .secondary {
+      background: transparent;
+      color: var(--nt-text);
+      border: 1px solid var(--nt-line);
+    }
+
+    @media (max-width: 980px) {
+      .calc-layout { grid-template-columns: 1fr; }
+      .calc-form { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 620px) {
+      .calc-form { grid-template-columns: 1fr; }
+      .calc-topbar { min-height: 68px; }
+      .nt-nav { display: none; }
+    }
+    select{appearance:none;-webkit-appearance:none;cursor:pointer}
+    .field.wide{grid-column:1/-1}
+    .grp{display:flex;flex-wrap:wrap;gap:8px}
+    .grp>*{flex:1 1 70px;min-width:0}
+    .grp select{flex:0 0 84px}
+    .grp .gl{display:block;font-size:10px;letter-spacing:.1em;color:var(--nt-muted);margin:0 0 4px 2px;text-transform:uppercase}
+    .calc-err{color:var(--nt-bad);font-weight:700}
+    .calc-graphic{margin:4px 0 14px;padding:12px;border:1px solid var(--nt-line);border-radius:14px;background:radial-gradient(circle at 50% 40%,rgba(124,242,182,.06),transparent 60%),#08050d}
+    .calc-graphic svg{max-height:420px}
+    .explain{margin-top:18px;border:1px solid var(--nt-line);border-radius:14px;background:rgba(16,11,26,.82);padding:16px 18px;color:var(--nt-muted);font-size:14px;line-height:1.65}
+    .explain h4{margin:0 0 8px;color:var(--nt-teal);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+    .explain p{margin:8px 0}
+    .explain b{color:var(--nt-text)}
+    .ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
+    .ex-grid>div{border:1px solid var(--nt-line-strong);border-radius:12px;padding:10px 12px;background:rgba(124,242,182,.05)}
+    .ex-grid span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--nt-muted);margin-bottom:3px}
+    .ex-grid b{color:var(--nt-teal);font-size:15px;letter-spacing:-.01em}
+    .pm-gfx{background:#08050d;border-radius:8px;padding:8px;margin:6px 0 10px}
+    .steps{margin-top:14px;padding-top:12px;border-top:1px solid var(--nt-line);font-size:13px}
+    .steps h4{margin:0 0 6px;color:var(--nt-teal);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+    .steps .row-result b{font-size:14px}
+    .pm{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.72);display:none;overflow:auto;padding:20px}
+    .pm.open{display:block}
+    .pm-bar{max-width:800px;margin:0 auto 12px;display:flex;gap:10px;justify-content:flex-end}
+    .pm-bar button{border:0;border-radius:10px;min-height:42px;padding:0 16px;font-weight:800;cursor:pointer;background:var(--nt-teal);color:#0f071d}
+    .pm-bar .secondary{background:transparent;color:#fff;border:1px solid var(--nt-line-strong)}
+    .pm-sheet{max-width:800px;margin:0 auto;background:#fff;color:#111;padding:34px 38px;border-radius:6px;font:14px/1.5 Inter,system-ui,sans-serif}
+    .pm-sheet h1{margin:0 0 2px;font-size:24px}
+    .pm-sheet h2{margin:20px 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#381a6d;border-bottom:1px solid #ccc;padding-bottom:4px}
+    .pm-sheet table{width:100%;border-collapse:collapse}
+    .pm-sheet td{padding:5px 0;border-bottom:1px dashed #ddd;vertical-align:top}
+    .pm-sheet td:last-child{text-align:right;font-weight:700}
+    .pm-sheet .disc{margin-top:26px;padding:10px 12px;border:1px solid #999;font-size:12px}
+    .pm-sheet .meta{color:#666;font-size:12px}
+    @media print{
+      body>*:not(#printModal){display:none!important}
+      body::before{display:none}
+      html,body{background:#fff!important}
+      .pm{position:static;background:#fff;padding:0;display:block}
+      .pm-bar{display:none}
+      .pm-sheet{padding:0;border-radius:0}
+    }
+  </style>
+<link rel="stylesheet" href="/assets/nt-doko.css">
+</head>
+<body>
+  <!-- Kopfleiste kommt aus /assets/navtool-global.js -->
+
+  <main class="calc-shell">
+    <div class="calc-layout">
+      <aside class="sidebar">
+        <div class="calc-brand">NavTool</div>
+        <h2>Rechenblatt</h2>
+        <p>Navigation, Kompass und Schiffstheorie.</p>
+
+        <input class="tool-search" id="toolSearch" type="search" placeholder="Rechner suchen" aria-label="Rechner suchen">
+
+        <div class="tool-list" id="toolList"></div>
+      </aside>
+
+      <section class="main-panel">
+        <div class="top-card">
+          <div class="eyebrow" id="toolEyebrow">Navigation</div>
+          <h1 id="toolTitle">Besteckrechnung</h1>
+          <p id="toolDesc">Mittlere Distanz, rwk</p>
+        </div>
+
+        <div class="card-grid">
+          <div id="form"></div>
+          <div class="button-row">
+            <button type="button" class="secondary" id="resetBtn">Zurücksetzen</button>
+            <button type="button" id="calcBtn">Berechnen</button>
+            <button type="button" class="secondary" id="pdfBtn">Als PDF / Drucken</button>
+          </div>
+          <div class="result-box" id="resultBox">Ergebnis erscheint hier.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="pm" id="printModal"><div class="pm-bar"><button type="button" class="secondary" id="pmClose">Schließen</button><button type="button" id="pmPrint">Drucken / PDF speichern</button></div><div class="pm-sheet" id="pmSheet"></div></div>
+
+  <footer class="nt-foot" role="contentinfo">
+    <div class="nt-foot-in">
+      <div>
+        <div class="nt-foot-brand"><img src="/pic/allgemein/logo.png" alt="NavTool"></div>
+        <div class="nt-foot-copy">Maritime Navigation Workspace · navtool.de · Navigation, Wetter, Regeln und Berechnung</div>
+      </div>
+      <div class="nt-foot-links">
+        <a href="/">Home</a>
+        <a href="/status/">Status</a>
+      </div>
+    </div>
+    <div class="nt-foot-bar">
+      <span>NavTool</span>
+      <span><a href="/status/">Status</a> · <a href="/me/">Ersteller</a></span>
+    </div>
+  </footer>
+
+  <script src="/assets/wind-vector.js"></script>
+  <script>
+    const calculators = {
+      'besteck': {
+        label: 'Besteckrechnung',
+        group: 'Navigation',
+        description: 'Mittlere Distanz, rwk',
+        fields: [
+          {name: 'latA', label: 'Breite A – Grad', type: 'number', value: 0},
+          {name: 'latAm', label: 'Breite A – Minuten', type: 'number', value: 0},
+          {name: 'lonA', label: 'Länge A – Grad', type: 'number', value: 0},
+          {name: 'lonAm', label: 'Länge A – Minuten', type: 'number', value: 0},
+          {name: 'latB', label: 'Breite B – Grad', type: 'number', value: 0},
+          {name: 'latBm', label: 'Breite B – Minuten', type: 'number', value: 0},
+          {name: 'lonB', label: 'Länge B – Grad', type: 'number', value: 0},
+          {name: 'lonBm', label: 'Länge B – Minuten', type: 'number', value: 0}
+        ],
+        calc: (values) => {
+          const latA = Number(values.latA) + Number(values.latAm || 0)/60;
+          const lonA = Number(values.lonA) + Number(values.lonAm || 0)/60;
+          const latB = Number(values.latB) + Number(values.latBm || 0)/60;
+          const lonB = Number(values.lonB) + Number(values.lonBm || 0)/60;
+          const dLat = (latB - latA) * 60;
+          const dLon = (lonB - lonA) * 60;
+          const dist = Math.sqrt(dLat*dLat + dLon*dLon).toFixed(2);
+          const dir = (((Math.atan2(dLon, dLat) * 180 / Math.PI) + 360) % 360).toFixed(1);
+          return { items: [
+            { label: 'Distanz', value: dist + ' sm' },
+            { label: 'Richtung', value: dir + '°' }
+          ] };
+        }
+      },
+      'großkreis': {
+        label: 'Großkreisnavigation',
+        group: 'Navigation',
+        description: 'Distanz & Anfangskurs',
+        fields: [
+          {name: 'lat1', label: 'Breite 1 – Grad', type: 'number', value: 0},
+          {name: 'lat1m', label: 'Breite 1 – Minuten', type: 'number', value: 0},
+          {name: 'lon1', label: 'Länge 1 – Grad', type: 'number', value: 0},
+          {name: 'lon1m', label: 'Länge 1 – Minuten', type: 'number', value: 0},
+          {name: 'lat2', label: 'Breite 2 – Grad', type: 'number', value: 0},
+          {name: 'lat2m', label: 'Breite 2 – Minuten', type: 'number', value: 0},
+          {name: 'lon2', label: 'Länge 2 – Grad', type: 'number', value: 0},
+          {name: 'lon2m', label: 'Länge 2 – Minuten', type: 'number', value: 0}
+        ],
+        calc: (values) => {
+          const p1 = { lat: Number(values.lat1) + Number(values.lat1m || 0)/60, lon: Number(values.lon1) + Number(values.lon1m || 0)/60 };
+          const p2 = { lat: Number(values.lat2) + Number(values.lat2m || 0)/60, lon: Number(values.lon2) + Number(values.lon2m || 0)/60 };
+          const lat1 = p1.lat*Math.PI/180, lat2 = p2.lat*Math.PI/180;
+          const dLon = (p2.lon - p1.lon) * Math.PI / 180;
+          const a = Math.acos(Math.sin(lat1)*Math.sin(lat2) + Math.cos(lat1)*Math.cos(lat2)*Math.cos(dLon));
+          const dist = (3440.065 * a).toFixed(2);
+          const dir = (((Math.atan2(Math.sin(dLon)*Math.cos(lat2), Math.cos(lat1)*Math.sin(lat2)-Math.sin(lat1)*Math.cos(lat2)*Math.cos(dLon)) * 180 / Math.PI) + 360) % 360).toFixed(1);
+          return { items: [
+            { label: 'Distanz', value: dist + ' sm' },
+            { label: 'Anfangskurs', value: dir + '°' }
+          ] };
+        }
+      },
+      'strom': {
+        label: 'Stromdreck',
+        group: 'Navigation',
+        description: 'KÜG & FÜG',
+        fields: [
+          {name: 'v', label: 'Geschwindigkeit – kn', type: 'number', value: 0},
+          {name: 'crs', label: 'Kurs – °', type: 'number', value: 0},
+          {name: 'set', label: 'Stromsetzung – °', type: 'number', value: 0},
+          {name: 'drift', label: 'Stromdrift – kn', type: 'number', value: 0}
+        ],
+        calc: (values) => {
+          const v = Number(values.v), c = Number(values.crs), s = Number(values.set), d = Number(values.drift);
+          const x = v * Math.sin(c * Math.PI/180) + d * Math.sin(s * Math.PI/180);
+          const y = v * Math.cos(c * Math.PI/180) + d * Math.cos(s * Math.PI/180);
+          const speed = Math.hypot(x, y).toFixed(2);
+          const course = (((Math.atan2(x, y) * 180 / Math.PI) + 360) % 360).toFixed(1);
+          return { items: [
+            { label: 'Ergebnis', value: speed + ' kn' },
+            { label: 'Kurs über Grund', value: course + '°' }
+          ] };
+        }
+      },
+      'gyro': {
+        label: 'Gyro Error (Sonnenazimut)',
+        group: 'Kompass',
+        description: 'Kreiselfehler aus Sonnenpeilung: TB, GE, TC, TE, D, MB',
+        example: {day:9,mon:10,year:2026,uh:15,um:55,us:0,pd:37,pm:5,ps:30,pns:'N',ld:6,lm:51,ls:42,lew:'W',gb:243,mc:246.9,gc:246.8,vv:1.52,vew:'W'},
+        fields: [
+          {kind:'multi', label:'Datum (UTC)', parts:[{name:'day',ph:'Tag',min:1,max:31},{name:'mon',ph:'Monat',min:1,max:12},{name:'year',ph:'Jahr',min:1900,max:2100}]},
+          {kind:'multi', label:'UTC-Zeit', parts:[{name:'uh',ph:'Std',min:0,max:23},{name:'um',ph:'Min',min:0,max:59},{name:'us',ph:'Sek',min:0,max:59.99,def:0}]},
+          {kind:'multi', label:'Breite φ – Grad / Min / Sek', parts:[{name:'pd',ph:'Grad',min:0,max:90},{name:'pm',ph:'Min',min:0,max:59.99},{name:'ps',ph:'Sek',min:0,max:59.99,def:0}], sel:{name:'pns',opts:['N','S']}},
+          {kind:'multi', label:'Länge λ – Grad / Min / Sek', parts:[{name:'ld',ph:'Grad',min:0,max:180},{name:'lm',ph:'Min',min:0,max:59.99},{name:'ls',ph:'Sek',min:0,max:59.99,def:0}], sel:{name:'lew',opts:['W','E']}},
+          {kind:'multi', label:'Kreiselpeilung der Sonne – °', parts:[{name:'gb',ph:'0–360'}]},
+          {kind:'multi', label:'Kurs magnetisch (Magnetkompass) – °', parts:[{name:'mc',ph:'0–360'}]},
+          {kind:'multi', label:'Kreiselkurs – °', parts:[{name:'gc',ph:'0–360'}]},
+          {kind:'multi', label:'Variation (Missweisung) – °', parts:[{name:'vv',ph:'Grad',min:0}], sel:{name:'vew',opts:['W','E']}}
+        ],
+        calc: (v) => {
+          const n = k => v[k] === '' || v[k] === undefined ? NaN : Number(v[k]);
+          const need = ['day','mon','year','uh','um','pd','pm','ld','lm','gb','mc','gc','vv'];
+          if (need.some(k => isNaN(n(k)))) return {error: 'Bitte alle Felder ausfüllen (Sekunden dürfen leer bleiben).'};
+          if (n('pd') > 90 || n('ld') > 180 || n('pm') >= 60 || n('lm') >= 60 || n('mon') < 1 || n('mon') > 12 || n('day') < 1 || n('day') > 31 || n('uh') > 23 || n('um') > 59)
+            return {error: 'Ungültige Eingabe (Datum, Zeit oder Position prüfen).'};
+          const s = k => isNaN(n(k)) ? 0 : n(k);
+          const lat = (n('pd') + n('pm')/60 + s('ps')/3600) * (v.pns === 'S' ? -1 : 1);
+          const lon = (n('ld') + n('lm')/60 + s('ls')/3600) * (v.lew === 'E' ? 1 : -1);
+          const vr = n('vv') * (v.vew === 'E' ? 1 : -1);
+          const sp = sunPosition(n('year'), n('mon'), n('day'), n('uh'), n('um'), s('us'));
+          const R = Math.PI/180;
+          const lha = ((sp.gha + lon) % 360 + 360) % 360;
+          // Azimut von N im Uhrzeigersinn: A = atan2(-sin LHA, tan(Dec)·cos(φ) − sin(φ)·cos(LHA))
+          const tb = (Math.atan2(-Math.sin(lha*R), Math.tan(sp.dec*R)*Math.cos(lat*R) - Math.sin(lat*R)*Math.cos(lha*R))/R + 360) % 360;
+          const norm = x => ((x + 540) % 360) - 180;          // −180…+180, + = Ost
+          const ge = norm(tb - n('gb'));                        // GE = TB − Kreiselpeilung
+          const tc = ((n('gc') + ge) % 360 + 360) % 360;        // TC = Kreiselkurs + GE
+          const te = norm(tc - n('mc'));                        // TE = TC − Kompasskurs
+          const dv = te - vr;                                   // D = TE − Variation
+          const mb = ((tb - te) % 360 + 360) % 360;             // MB = TB − TE
+          const ew = x => Math.abs(x).toFixed(1) + '° ' + (x < 0 ? 'W' : 'E');
+          const dm = x => { const a = ((x % 360) + 360) % 360; return Math.floor(a) + '° ' + ((a % 1) * 60).toFixed(1) + '\''; };
+          const dmS = x => { const a = Math.abs(x), g = Math.floor(a); return g + '° ' + ((a - g) * 60).toFixed(1) + '\''; };
+          return {
+            items: [
+              {label: 'True Bearing (TB)', value: tb.toFixed(1) + '°'},
+              {label: 'Gyro Error (GE)', value: ew(ge)},
+              {label: 'True Course (TC)', value: tc.toFixed(1) + '°'},
+              {label: 'Total Error (TE)', value: ew(te)},
+              {label: 'Deviation (D)', value: ew(dv)},
+              {label: 'Magnetic Bearing (MB)', value: mb.toFixed(1) + '°'}
+            ],
+            steps: [
+              {label: 'GHA Sonne', value: dm(sp.gha)},
+              {label: 'Deklination Sonne', value: dmS(sp.dec) + (sp.dec < 0 ? ' S' : ' N')},
+              {label: 'LHA = GHA ' + (lon < 0 ? '−' : '+') + ' λ', value: dm(lha)},
+              {label: 'TB = atan2(−sin LHA ; tan Dek·cos φ − sin φ·cos LHA)', value: tb.toFixed(2) + '°'},
+              {label: 'GE = TB − Kreiselpeilung', value: ew(ge)},
+              {label: 'TC = Kreiselkurs + GE', value: tc.toFixed(1) + '°'},
+              {label: 'TE = TC − Kurs magnetisch', value: ew(te)},
+              {label: 'D = TE − Variation', value: ew(dv)},
+              {label: 'MB = TB − TE', value: mb.toFixed(1) + '°'}
+            ],
+            note: 'Vorzeichen: E = +, W = −. Sonnenort nach Astronomical Almanac / Meeus (Genauigkeit ca. 0,01°). Die Peilung ändert sich um ca. 0,2° pro Minute – Zeit möglichst sekundengenau eingeben.'
+          };
+        }
+      },
+      'kompass': {
+        label: 'Variation & Deviation',
+        group: 'Kompass',
+        description: 'rwK ↔ Kompasskurs mit Missweisung, Ablenkung und Rechenweg',
+        live: true,
+        example: {mode: 'rw2k', kurs: 90, vg: 3, vm: 20, vew: 'E', ym: 8, ydir: 'Abnahme', yc: 2018, yn: 2026, dg: 2, dew: 'W'},
+        explain: `<h4>So rechnest du mit Variation und Deviation</h4>
+          <p><b>Missweisung (Variation, Var)</b> ist der Winkel zwischen rechtweisend Nord (geografischer Nordpol) und magnetisch Nord. Sie steht in der Seekarte (Kompassrose) mit Jahr und jährlicher Änderung.
+          <b>Ablenkung (Deviation, Dev)</b> ist der Fehler durch das Eisen des eigenen Schiffs. Sie steht in der Deviationstabelle und hängt vom Kurs ab. Beide zusammen ergeben den <b>Gesamtfehler</b> des Kompasses.</p>
+          <div class="ex-grid">
+            <div><span>Kompass → rechtweisend</span><b>rwK = KK + Dev + Var</b></div>
+            <div><span>rechtweisend → Kompass</span><b>KK = rwK − Var − Dev</b></div>
+          </div>
+          <p><b>Vorzeichen:</b> Ost (E) ist <b>plus</b>, West (W) ist <b>minus</b>. Wer vom Kompasskurs zum rechtweisenden Kurs rechnet, addiert Ost und zieht West ab. In die Gegenrichtung (rwK → KK) dreht sich das Vorzeichen um.</p>
+          <p><b>Merkhilfe:</b> „Ost ist Plus, West ist Minus – aber nur von Kompass nach wahr.“ Eine englische Eselsbrücke: <i>„Variation west, compass best; variation east, compass least.“</i> (Bei Westwert ist die Kompassangabe größer als der wahre Kurs, bei Ostwert kleiner.)</p>
+          <p><b>Missweisung auf das heutige Jahr bringen:</b> Kartenwert ± (Jahre seit Kartenjahr × jährliche Änderung). „Abnahme“ heißt, der Betrag (in Ost oder West) wird kleiner. Wird der Betrag dabei negativ, wechselt die Richtung (E ↔ W).</p>
+          <p><b>Beispiel:</b> rwK 090°, Var 3°20′ E (2018, Abnahme 8′/Jahr), heute 2026: 8 Jahre × 8′ = 64′ = 1°04′ weniger, also Var 2°16′ E. Dev 2° W. mwK = 090° − 2°16′ = 087°44′; KK = 087°44′ − (−2°) = 089°44′.</p>`,
+        fields: [
+          {kind: 'select', name: 'mode', label: 'Richtung', wide: true, opts: [['rw2k', 'rechtweisend (rwK) → Kompasskurs (KK)'], ['k2rw', 'Kompasskurs (KK) → rechtweisend (rwK)']]},
+          {name: 'kurs', label: 'Kurs / Peilung – °', type: 'number', value: 90},
+          {kind: 'multi', label: 'Missweisung laut Karte – Grad / Minuten', parts: [{name: 'vg', ph: 'Grad', min: 0, def: 3}, {name: 'vm', ph: 'Min', min: 0, max: 59.99, def: 0}], sel: {name: 'vew', opts: ['E', 'W']}},
+          {kind: 'multi', label: 'Jährliche Änderung (Minuten pro Jahr)', parts: [{name: 'ym', ph: 'Min/Jahr', min: 0, def: 0}], sel: {name: 'ydir', opts: ['Zunahme', 'Abnahme']}},
+          {kind: 'multi', label: 'Jahr der Kartenangabe / aktuelles Jahr', parts: [{name: 'yc', ph: 'Karte', def: 2026}, {name: 'yn', ph: 'heute', def: 2026}]},
+          {kind: 'multi', label: 'Deviation (Ablenkung) – Grad', parts: [{name: 'dg', ph: 'Grad', min: 0, def: 0}], sel: {name: 'dew', opts: ['E', 'W']}}
+        ],
+        calc: (v) => {
+          const num = k => (v[k] === '' || v[k] === undefined) ? 0 : Number(v[k]);
+          if (v.kurs === '' || isNaN(Number(v.kurs))) return {error: 'Bitte einen Kurs bzw. eine Peilung eingeben.'};
+          const n360 = x => ((x % 360) + 360) % 360;
+          const d3 = x => n360(x).toFixed(1).padStart(5, '0').replace('.', ',') + '°';
+          const dg = x => Math.abs(x).toFixed(1).replace('.', ',') + '° ' + (Math.abs(x) < 0.05 ? '' : (x < 0 ? 'W' : 'E'));
+          const dm = x => { const a = Math.abs(x), g = Math.floor(a + 1e-9), m = Math.round((a - g) * 60); return (m === 60 ? g + 1 : g) + '° ' + String(m === 60 ? 0 : m).padStart(2, '0') + '′ ' + (a < 1/120 ? '' : (x < 0 ? 'W' : 'E')); };
+          const sgn = v.vew === 'W' ? -1 : 1;
+          const magChart = num('vg') + num('vm') / 60;
+          const years = num('yn') - num('yc');
+          const rate = num('ym') / 60 * (v.ydir === 'Abnahme' ? -1 : 1);
+          const magNow = magChart + years * rate;
+          const vr = sgn * magNow;                       // E = +, W = −
+          const dv = num('dg') * (v.dew === 'W' ? -1 : 1);
+          const te = vr + dv;
+          const kurs = Number(v.kurs);
+          let rw, mw, kk, items, steps;
+          if (v.mode === 'k2rw') {
+            kk = n360(kurs); mw = n360(kk + dv); rw = n360(mw + vr);
+            steps = [
+              {label: 'Missweisung laut Karte', value: dm(sgn * magChart)},
+              {label: 'Änderung ' + num('yc') + ' → ' + num('yn') + ' (' + years + ' J. × ' + (v.ydir === 'Abnahme' ? '−' : '+') + num('ym') + '′)', value: (years * rate >= 0 ? '+' : '−') + (Math.abs(years * rate) * 60).toFixed(1).replace('.', ',') + '′'},
+              {label: 'Missweisung heute (E +, W −)', value: dm(vr)},
+              {label: 'mwK = KK + Dev', value: d3(kk) + ' ' + (dv < 0 ? '−' : '+') + ' ' + Math.abs(dv).toFixed(1).replace('.', ',') + '° = ' + d3(mw)},
+              {label: 'rwK = mwK + Var', value: d3(mw) + ' ' + (vr < 0 ? '−' : '+') + ' ' + Math.abs(vr).toFixed(2).replace('.', ',') + '° = ' + d3(rw)}
+            ];
+            items = [
+              {label: 'Missweisung heute', value: dm(vr)},
+              {label: 'Missweisender Kurs (mwK)', value: d3(mw)},
+              {label: 'Rechtweisender Kurs (rwK)', value: d3(rw)}
+            ];
+          } else {
+            rw = n360(kurs); mw = n360(rw - vr); kk = n360(mw - dv);
+            steps = [
+              {label: 'Missweisung laut Karte', value: dm(sgn * magChart)},
+              {label: 'Änderung ' + num('yc') + ' → ' + num('yn') + ' (' + years + ' J. × ' + (v.ydir === 'Abnahme' ? '−' : '+') + num('ym') + '′)', value: (years * rate >= 0 ? '+' : '−') + (Math.abs(years * rate) * 60).toFixed(1).replace('.', ',') + '′'},
+              {label: 'Missweisung heute (E +, W −)', value: dm(vr)},
+              {label: 'mwK = rwK − Var', value: d3(rw) + ' ' + (vr < 0 ? '+' : '−') + ' ' + Math.abs(vr).toFixed(2).replace('.', ',') + '° = ' + d3(mw)},
+              {label: 'KK = mwK − Dev', value: d3(mw) + ' ' + (dv < 0 ? '+' : '−') + ' ' + Math.abs(dv).toFixed(1).replace('.', ',') + '° = ' + d3(kk)}
+            ];
+            items = [
+              {label: 'Missweisung heute', value: dm(vr)},
+              {label: 'Missweisender Kurs (mwK)', value: d3(mw)},
+              {label: 'Kompasskurs (KK) = Steuerkurs', value: d3(kk)}
+            ];
+          }
+          items.push({label: 'Gesamtfehler (Var + Dev)', value: dg(te)});
+          return {items, steps, graphic: varSVG({vr, dv, rw, mw, kk, dg, d3}),
+            note: 'Ost (E) = +, West (W) = −. Von Kompass nach rechtweisend addierst du Ost und subtrahierst West; rückwärts kehrt sich das Vorzeichen um. Die Winkel der Nordrichtungen sind in der Grafik überhöht gezeichnet.'};
+        }
+      },
+      'wind': {
+        label: 'Windrechner (Wind-Dreieck)',
+        group: 'Wetter & Segeln',
+        description: 'Wahrer ↔ scheinbarer Wind mit Vektordiagramm',
+        live: true,
+        explain: `<h4>So entsteht der scheinbare Wind</h4>
+          <p>An Deck spürst du nicht den wahren Wind, sondern den <b>scheinbaren Wind</b>: wahrer Wind plus der Fahrtwind, den dein eigenes Schiff erzeugt. Beides wird wie Kräfte als <b>Vektoren</b> addiert (Wind-Dreieck).</p>
+          <div class="ex-grid">
+            <div><span>Querkomponente</span><b>TWS · sin(TWA)</b></div>
+            <div><span>Längskomponente</span><b>TWS · cos(TWA) + Fahrt</b></div>
+            <div><span>Scheinbarer Wind</span><b>AWS = √(Quer² + Längs²)</b></div>
+            <div><span>Scheinbarer Winkel</span><b>AWA = atan2(Quer ; Längs)</b></div>
+          </div>
+          <p>Je schneller das Schiff, desto weiter dreht der scheinbare Wind nach vorn und desto stärker wird er. Deshalb fühlt sich Vorwindkurs ruhig an, Halbwind auf einem schnellen Boot dagegen rau. Umgekehrt (scheinbar → wahr) ziehst du die Fahrt wieder ab: <b>Längs = AWS · cos(AWA) − Fahrt</b>.</p>
+          <p>Näherung für ruhiges Wasser, ohne Strom und Abdrift. Ersetzt keine kalibrierten Windinstrumente.</p>`,
+        fields: [
+          {kind: 'select', name: 'mode', label: 'Richtung', wide: true, opts: [['t2a', 'Wahr → Scheinbar'], ['a2t', 'Scheinbar → Wahr']]},
+          {name: 'ws', label: 'Windgeschwindigkeit – kn (der gewählten Eingabe-Windart)', type: 'number', value: 15},
+          {name: 'wa', label: 'Windwinkel ab Bug – ° (0–180)', type: 'number', value: 60},
+          {kind: 'select', name: 'side', label: 'Wind von Seite', opts: [['stb', 'Steuerbord (grün)'], ['bb', 'Backbord (rot)']]},
+          {name: 'vb', label: 'Fahrt durchs Wasser – kn', type: 'number', value: 6}
+        ],
+        calc: (v) => {
+          const ws = Number(v.ws), wa = Number(v.wa), vb = Number(v.vb);
+          if ([ws, wa, vb].some(x => isNaN(x)) || v.ws === '' || v.wa === '' || v.vb === '') return {error: 'Bitte alle Felder ausfüllen.'};
+          if (ws < 0 || vb < 0 || wa < 0 || wa > 180) return {error: 'Geschwindigkeiten ≥ 0 kn, Winkel 0–180° eingeben.'};
+          const R = Math.PI / 180, sg = v.side === 'bb' ? -1 : 1, f1 = x => x.toFixed(1).replace('.', ',');
+          let tws, twa, aws, awa, x, y;
+          if (v.mode === 'a2t') {
+            aws = ws; awa = sg * wa;
+            x = aws * Math.sin(awa * R); y = aws * Math.cos(awa * R) - vb;
+            tws = Math.hypot(x, y); twa = tws < 1e-9 ? 0 : Math.atan2(x, y) / R;
+          } else {
+            tws = ws; twa = sg * wa;
+            x = tws * Math.sin(twa * R); y = tws * Math.cos(twa * R) + vb;
+            aws = Math.hypot(x, y); awa = aws < 1e-9 ? 0 : Math.atan2(x, y) / R;
+          }
+          const side = a => Math.abs(a) < 0.5 || Math.abs(a) > 179.5 ? '' : (a > 0 ? ' · Steuerbord' : ' · Backbord');
+          const lim = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64];
+          let bft = 0; for (const l of lim) { if (Math.round(tws) >= l) bft++; else break; }
+          const g = NTWind.triangle({tws, twa, vb, lang: 'de'});
+          return {
+            items: [
+              {label: 'Scheinbarer Wind (AWS)', value: f1(aws) + ' kn'},
+              {label: 'Scheinbarer Winkel (AWA)', value: Math.round(Math.abs(awa)) + '°' + side(awa)},
+              {label: 'Wahrer Wind (TWS)', value: f1(tws) + ' kn'},
+              {label: 'Wahrer Winkel (TWA)', value: Math.round(Math.abs(twa)) + '°' + side(twa)},
+              {label: 'Beaufort (wahrer Wind)', value: 'Bft ' + bft}
+            ],
+            graphic: g.svg,
+            steps: v.mode === 'a2t' ? [
+              {label: 'Quer = AWS · sin(AWA)', value: f1(x) + ' kn'},
+              {label: 'Längs = AWS · cos(AWA) − Fahrt', value: f1(aws * Math.cos(awa * R)) + ' − ' + f1(vb) + ' = ' + f1(y) + ' kn'},
+              {label: 'TWS = √(Quer² + Längs²)', value: f1(tws) + ' kn'},
+              {label: 'TWA = atan2(Quer ; Längs)', value: Math.abs(twa).toFixed(1).replace('.', ',') + '°'}
+            ] : [
+              {label: 'Quer = TWS · sin(TWA)', value: f1(x) + ' kn'},
+              {label: 'Längs = TWS · cos(TWA) + Fahrt', value: f1(tws * Math.cos(twa * R)) + ' + ' + f1(vb) + ' = ' + f1(y) + ' kn'},
+              {label: 'AWS = √(Quer² + Längs²)', value: f1(aws) + ' kn'},
+              {label: 'AWA = atan2(Quer ; Längs)', value: Math.abs(awa).toFixed(1).replace('.', ',') + '°'}
+            ],
+            note: 'Näherungswert für ruhiges Wasser, ohne Strom und Abdrift. Winkel ab Bug, 0° = von vorn, 180° = von achtern.'
+          };
+        }
+      },
+      'anker': {
+        label: 'Ankerrechner',
+        group: 'Segeln',
+        description: 'Kettenlänge, Scope und Katenarie grafisch',
+        live: true,
+        explain: `<h4>Scope &amp; Katenarie</h4>
+          <p>Der <b>Scope</b> ist das Verhältnis von ausgebrachter Kette zur <b>effektiven Tiefe</b> (Wassertiefe + Tide bis Hochwasser + Bughöhe über Wasser). Der Anker hält am besten, wenn der Zug flach am Grund ankommt. Eine Kette hängt durch ihr Gewicht als <b>Katenarie</b> (Kettenlinie) durch, ein Teil liegt auf dem Grund und dämpft Böen. Eine Leine hängt dagegen fast gerade.</p>
+          <div class="ex-grid">
+            <div><span>Nur Kette</span><b>15 m + 2 × Tiefe</b></div>
+            <div><span>Leine + Kette</span><b>15 m + 4 × Tiefe</b></div>
+          </div>
+          <p>Feste Faustregeln wie 5:1 oder 7:1 geben bei geringer Tiefe zu wenig und bei großer Tiefe unnötig viel Kette. Die Formel mit festem Sockelwert gleicht das aus und gilt bis etwa 30 kn Wind. Darüber kommt ein Zuschlag dazu: ×1,25 bis 40 kn, ×1,5 bis 50 kn, ×2 bei Sturm. Ab etwa 25–30 kn steht auch eine Kette fast gerade, jede Bö geht dann direkt auf den Anker. Hier helfen mehr Kette und ein Ruckdämpfer. Bei schlechtem Ankergrund zusätzlich mehr stecken.</p>
+          <p>Unverbindliche Empfehlung. Die Verantwortung liegt bei der Schiffsführung: Ankergrund, Wetterentwicklung, Schwoiraum und Herstellerangaben beachten. Die Kettenform in der Grafik ist eine vereinfachte Darstellung.</p>`,
+        fields: [
+          {kind: 'select', name: 'unit', label: 'Einheiten', opts: [['m', 'Metrisch (m)'], ['ft', 'Imperial (ft)']]},
+          {kind: 'select', name: 'gear', label: 'Ankergeschirr', opts: [['chain', 'Nur Kette'], ['rope', 'Leine + Kette']]},
+          {name: 'depth', label: 'Wassertiefe', type: 'number', value: 5},
+          {name: 'wind', label: 'Wind – kn (optional)', type: 'number', value: 12},
+          {name: 'tide', label: 'Tidenanstieg bis HW (optional)', type: 'number', value: 0},
+          {name: 'bow', label: 'Bughöhe über Wasser (optional)', type: 'number', value: 1}
+        ],
+        calc: (v) => {
+          const ft = v.unit === 'ft', k = ft ? 0.3048 : 1, u = ft ? ' ft' : ' m';
+          const num = key => (v[key] === '' || v[key] === undefined) ? 0 : Number(v[key]);
+          if (!(num('depth') > 0)) return {error: 'Wassertiefe eingeben, um die Berechnung zu starten.'};
+          if (num('tide') < 0 || num('bow') < 0 || num('wind') < 0) return {error: 'Tide, Bughöhe und Wind dürfen nicht negativ sein.'};
+          const d = num('depth') * k, tide = num('tide') * k, bow = num('bow') * k, wind = num('wind');
+          const D = d + tide + bow, chain = v.gear !== 'rope';
+          const base = chain ? 15 + 2 * D : 15 + 4 * D;
+          const fac = wind <= 30 ? 1 : wind <= 40 ? 1.25 : wind <= 50 ? 1.5 : 2;
+          const L = base * fac, scope = L / D;
+          const fm = x => (x / k).toFixed(1).replace('.', ',') + u;
+          // Katenarie (vereinfachtes Modell: Zugkraft wächst mit Wind²)
+          let X, lying = 0, a = 1 + 0.143 * wind * wind, s = 0, taut = false;
+          if (chain) {
+            s = Math.sqrt(D * D + 2 * a * D);
+            if (s >= L) { taut = true; X = Math.sqrt(L * L - D * D); lying = 0; }
+            else { lying = L - s; X = lying + a * Math.acosh(1 + D / a); }
+          } else { taut = true; X = Math.sqrt(L * L - D * D); }
+          const g = anchorSVG({d, tide, bow, D, L, X, lying, a, taut, chain, wind, fm, k, u});
+          return {
+            items: [
+              {label: chain ? 'Empfohlene Kettenlänge' : 'Empfohlene Länge (Leine + Kette)', value: fm(L)},
+              {label: 'Effektive Tiefe (Wasser + Tide + Bug)', value: fm(D)},
+              {label: 'Scope', value: scope.toFixed(1).replace('.', ',') + ' : 1'},
+              {label: 'Zum Vergleich 5 : 1', value: fm(5 * D)},
+              {label: 'Zum Vergleich 7 : 1', value: fm(7 * D)},
+              {label: 'Abstand Anker → Bug', value: fm(X)},
+              {label: 'Kette liegt am Grund', value: taut ? '0,0' + u + ' (gestreckt)' : fm(lying)}
+            ],
+            graphic: g,
+            steps: [
+              {label: 'D = Wassertiefe + Tide + Bughöhe', value: fm(d) + ' + ' + fm(tide) + ' + ' + fm(bow) + ' = ' + fm(D)},
+              {label: chain ? 'Basis = 15 m + 2 × D' : 'Basis = 15 m + 4 × D', value: fm(base)},
+              {label: 'Windzuschlag (' + wind + ' kn)', value: '× ' + fac.toFixed(2).replace('.', ',')},
+              {label: 'Länge = Basis × Zuschlag', value: fm(L)},
+              {label: 'Scope = Länge ÷ D', value: scope.toFixed(1).replace('.', ',') + ' : 1'}
+            ],
+            note: 'Unverbindliche Empfehlung ohne Gewähr. Ankergrund, Wetterentwicklung, Schwoiraum und Herstellerangaben beachten.'
+          };
+        }
+      },
+      'utc': {
+        label: 'UTC-Rechner',
+        group: 'Navigation',
+        description: 'Ortszeit → UTC',
+        fields: [
+          {name: 'timezone', label: 'Zeitzone – h', type: 'number', value: 1},
+          {name: 'time', label: 'Uhrzeit', type: 'time', value: '12:00'},
+          {name: 'date', label: 'Datum', type: 'date', value: '2025-01-01'}
+        ],
+        calc: (values) => {
+          const [h, m] = values.time.split(':').map(Number);
+          const date = new Date(values.date + 'T00:00:00Z');
+          date.setUTCHours((h || 0) - Number(values.timezone || 0), m || 0, 0, 0);
+          return { items: [{label: 'UTC', value: date.toISOString().slice(11,16) + ' Uhr'}] };
+        }
+      },
+      'sicht': {
+        label: 'Feuer in der Kimm',
+        group: 'Navigation',
+        description: 'Sichtweite berechnen',
+        fields: [
+          {name: 'aug', label: 'Augeshöhe – m', type: 'number', value: 2},
+          {name: 'licht', label: 'Leuchtturmhöhe – m', type: 'number', value: 35}
+        ],
+        calc: (values) => {
+          const aug = Number(values.aug);
+          const licht = Number(values.licht);
+          const dist = (Math.sqrt(2*licht) + Math.sqrt(2*aug)).toFixed(2);
+          return { items: [{ label: 'Sichtweite', value: dist + ' sm' }] };
+        }
+      },
+      'radar': {
+        label: 'Radarhorizont',
+        group: 'Navigation',
+        description: 'Reichweite nach Antennehöhe',
+        fields: [
+          {name: 'height', label: 'Antennehöhe – m', type: 'number', value: 15}
+        ],
+        calc: (values) => {
+          const h = Number(values.height);
+          const dist = (Math.sqrt(2 * h * 6371 / 1000) * 1.852).toFixed(2);
+          return { items: [{ label: 'Radarhorizont', value: dist + ' sm' }] };
+        }
+      }
+    };
+
+    /* ---------- Grafiken für Variation und Anker ---------- */
+    function varSVG(o) {
+      const W = 440, H = 374, cx = 220, cy = 160, r = 100, R = Math.PI / 180;
+      const te = o.vr + o.dv, mxv = Math.max(Math.abs(o.vr), Math.abs(te));
+      const k = mxv < 12 ? Math.min(8, 12 / Math.max(mxv, 0.5)) : 1;
+      const aM = o.vr * k, aK = te * k;
+      const P = (a, rad) => [cx + Math.sin(a * R) * rad, cy - Math.cos(a * R) * rad];
+      const T = (x, y, s, col, anc, size) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${col}" font-size="${size || 12}" font-weight="800" text-anchor="${anc || 'middle'}" font-family="Inter,system-ui,sans-serif" paint-order="stroke" stroke="#08050d" stroke-width="3.5" stroke-linejoin="round">${s}</text>`;
+      const arrowTo = (a, col, len, w, label, dash, loff, anc, dx) => {
+        const [x, y] = P(a, len), [lx0, ly] = P(a, len + (loff || 17)), lx = lx0 + (dx || 0);
+        const [b1x, b1y] = P(a - 4.5, len - 14), [b2x, b2y] = P(a + 4.5, len - 14);
+        return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${w}" ${dash ? 'stroke-dasharray="6 5"' : ''} stroke-linecap="round"/><polygon points="${x.toFixed(1)},${y.toFixed(1)} ${b1x.toFixed(1)},${b1y.toFixed(1)} ${b2x.toFixed(1)},${b2y.toFixed(1)}" fill="${col}"/>` + T(lx, ly + 4, label, col, anc || 'middle');
+      };
+      const arcP = (a1, a2, rad) => {
+        const d = (((a2 - a1) % 360) + 360) % 360, ccw = d > 180, dd = ccw ? 360 - d : d;
+        const [x1, y1] = P(a1, rad), [x2, y2] = P(a2, rad);
+        return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${rad} ${rad} 0 0 ${ccw ? 0 : 1} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      };
+      let g = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(124,242,182,.04)" stroke="#b7a3d9" stroke-opacity=".28"/>`;
+      for (let a = 0; a < 360; a += 10) { const big = a % 90 === 0, l = big ? 11 : a % 30 === 0 ? 7 : 4, [x1, y1] = P(a, r), [x2, y2] = P(a, r - l); g += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#b7a3d9" stroke-opacity="${big ? .6 : .28}"/>`; }
+      // Nordrichtungen
+      g += arrowTo(0, '#f1eef7', 104, 2.6, 'rwN', false, 17, 'end', -5);
+      if (Math.abs(aM) > 0.2) g += arrowTo(aM, '#ff7c68', 104, 2.6, 'mwN', true, 17, aM >= 0 ? 'start' : 'end', aM >= 0 ? 5 : -5);
+      if (Math.abs(aK - aM) > 0.2 || Math.abs(aK) > 0.2) g += arrowTo(aK, '#ffd166', 104, 2.6, 'KN', true, Math.abs(aK) < 6 ? 34 : 17, 'middle', 0);
+      // Bögen: Missweisung (rwN → mwN) und Deviation (mwN → KN)
+      if (Math.abs(aM) > 0.2) g += `<path d="${arcP(0, aM, 62)}" fill="none" stroke="#ff7c68" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+      if (Math.abs(aK - aM) > 0.2) g += `<path d="${arcP(aM, aK, 74)}" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+      // Kurslinie (rechtweisend)
+      const [hx, hy] = P(o.rw, r - 6);
+      g += `<line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#7cf2b6" stroke-width="4" stroke-linecap="round"/><circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="5" fill="#7cf2b6"/><circle cx="${cx}" cy="${cy}" r="4" fill="#f1eef7"/>`;
+      // Ablesefeld
+      const row = (y, col, a, b) => T(24, y, a, col, 'start', 12) + T(416, y, b, '#f1eef7', 'end', 12);
+      g += `<line x1="20" y1="288" x2="420" y2="288" stroke="#b7a3d9" stroke-opacity=".18"/>`;
+      g += row(308, '#7cf2b6', 'rwK · rechtweisend', o.d3(o.rw));
+      g += row(328, '#ff7c68', 'mwK · missweisend', o.d3(o.mw));
+      g += row(348, '#ffd166', 'KK · Kompass', o.d3(o.kk));
+      g += T(24, 276, 'Missweisung ' + o.dg(o.vr) + '  ·  Deviation ' + o.dg(o.dv), '#baa6db', 'start', 11);
+      if (k > 1.05) g += T(416, 276, 'Winkel überhöht', '#9072c5', 'end', 10);
+      return `<svg viewBox="0 0 ${W} ${H}" class="nt-wind-svg" role="img" aria-label="Kompass: rechtweisend Nord, missweisend Nord und Kompass-Nord" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto">${g}</svg>`;
+    }
+
+    function anchorSVG(o) {
+      const W = 560, H = 300, left = 52, right = 30, hull = 100, topPad = 36, botPad = 54, R = Math.PI / 180;
+      const yb = H - botPad, h = o.D, X = Math.max(o.X, 1);
+      const sx = (W - left - right - hull) / X;
+      const sy = Math.min(sx * 2.4, (yb - topPad - 24) / (h * 1.02));
+      const ve = sy / sx;
+      const px = x => left + x * sx, py = y => yb - y * sy;
+      const yHW = py(o.d + o.tide), yNow = py(o.d), yBow = py(h);
+      const f = x => (x / o.k).toFixed(1).replace('.', ',') + o.u;
+      const T = (x, y, s, col, anc, size) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${col}" font-size="${size || 12}" font-weight="800" text-anchor="${anc || 'middle'}" font-family="Inter,system-ui,sans-serif" paint-order="stroke" stroke="#08050d" stroke-width="3.5" stroke-linejoin="round">${s}</text>`;
+      let g = '';
+      // Wasser, Grund
+      g += `<rect x="0" y="${yHW.toFixed(1)}" width="${W}" height="${(yb - yHW).toFixed(1)}" fill="rgba(124,242,182,.10)"/>`;
+      g += `<line x1="0" y1="${yHW.toFixed(1)}" x2="${W}" y2="${yHW.toFixed(1)}" stroke="#7cf2b6" stroke-opacity=".7" stroke-width="2"/>`;
+      g += `<rect x="0" y="${yb}" width="${W}" height="${H - yb}" fill="#2d241b"/><line x1="0" y1="${yb}" x2="${W}" y2="${yb}" stroke="#8b7355" stroke-width="2"/>`;
+      for (let x = 6; x < W; x += 22) g += `<line x1="${x}" y1="${yb + 2}" x2="${x - 8}" y2="${yb + 11}" stroke="#8b7355" stroke-opacity=".35"/>`;
+      if (o.tide > 0.001) {
+        g += `<line x1="0" y1="${yNow.toFixed(1)}" x2="${W}" y2="${yNow.toFixed(1)}" stroke="#7cf2b6" stroke-opacity=".45" stroke-dasharray="6 6"/>`;
+        g += T(W - 10, yHW - 6, 'HW', '#7cf2b6', 'end', 11);
+      }
+      // Tiefe (Klammer links)
+      g += `<line x1="${left - 18}" y1="${yb}" x2="${left - 18}" y2="${yNow.toFixed(1)}" stroke="#f1eef7" stroke-width="1.6"/><line x1="${left - 23}" y1="${yb}" x2="${left - 13}" y2="${yb}" stroke="#f1eef7"/><line x1="${left - 23}" y1="${yNow.toFixed(1)}" x2="${left - 13}" y2="${yNow.toFixed(1)}" stroke="#f1eef7"/>`;
+      g += T(left - 4, (yb + yNow) / 2 + 4, f(o.d), '#f1eef7', 'start', 11);
+      // Kette bzw. Leine
+      let pts = [];
+      if (o.taut) { pts = [[0, 0], [o.X, h]]; }
+      else {
+        pts.push([0, 0], [o.lying, 0]);
+        const xh = o.a * Math.acosh(1 + h / o.a);
+        for (let i = 1; i <= 48; i++) { const t = xh * i / 48; pts.push([o.lying + t, o.a * (Math.cosh(t / o.a) - 1)]); }
+      }
+      const pstr = pts.map(p => px(p[0]).toFixed(1) + ',' + py(p[1]).toFixed(1)).join(' ');
+      if (o.chain) g += `<polyline points="${pstr}" fill="none" stroke="#2f2343" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pstr}" fill="none" stroke="#dcd7e4" stroke-width="3.4" stroke-dasharray="6 2.5" stroke-linecap="butt" stroke-linejoin="round"/>`;
+      else g += `<polyline points="${pstr}" fill="none" stroke="#2f2343" stroke-width="5" stroke-linecap="round"/><polyline points="${pstr}" fill="none" stroke="#ffd166" stroke-width="2.8" stroke-linecap="round"/>`;
+      // Anker
+      g += `<g transform="translate(${px(0)} ${yb})" stroke="#f1eef7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-19" r="3.2"/><line x1="0" y1="-16" x2="0" y2="0"/><line x1="-6" y1="-11" x2="6" y2="-11"/><path d="M-11 -4 Q-10 5 0 5 Q10 5 11 -4"/></g>`;
+      // Boot (Bug rechts der Kette)
+      const bx = px(o.X), wl = yHW;
+      g += `<path d="M${bx.toFixed(1)} ${yBow.toFixed(1)} L${(bx + hull).toFixed(1)} ${(yBow + 3).toFixed(1)} L${(bx + hull - 12).toFixed(1)} ${(wl + 16).toFixed(1)} L${(bx + 18).toFixed(1)} ${(wl + 16).toFixed(1)} Q${(bx + 3).toFixed(1)} ${(wl + 8).toFixed(1)} ${bx.toFixed(1)} ${yBow.toFixed(1)} Z" fill="#110c1b" stroke="#f1eef7" stroke-width="2" stroke-linejoin="round"/>`;
+      g += `<line x1="${(bx + hull * .55).toFixed(1)}" y1="${(yBow + 2).toFixed(1)}" x2="${(bx + hull * .55).toFixed(1)}" y2="${(yBow - 26).toFixed(1)}" stroke="#f1eef7" stroke-width="2"/>`;
+      if (o.bow > 0.001) g += T(bx + 6, yBow - 8, 'Bug ' + f(o.bow), '#f1eef7', 'start', 11);
+      // Maße unten
+      const yd = yb + 18;
+      g += `<line x1="${px(0).toFixed(1)}" y1="${yd}" x2="${px(o.X).toFixed(1)}" y2="${yd}" stroke="#ffd166" stroke-width="1.6"/><line x1="${px(0).toFixed(1)}" y1="${yd - 5}" x2="${px(0).toFixed(1)}" y2="${yd + 5}" stroke="#ffd166"/><line x1="${px(o.X).toFixed(1)}" y1="${yd - 5}" x2="${px(o.X).toFixed(1)}" y2="${yd + 5}" stroke="#ffd166"/>`;
+      g += T((px(0) + px(o.X)) / 2, yd + 17, 'Anker → Bug ' + f(o.X), '#ffd166', 'middle', 11);
+      if (!o.taut && o.lying > 0.5) g += T(px(o.lying / 2), yb - 7, 'am Grund ' + f(o.lying), '#cbbde4', 'middle', 10);
+      // Kettenlänge + Wind
+      const mi = pts[Math.floor(pts.length * 0.6)];
+      g += T(px(mi[0]) - 12, py(mi[1]) - 10, (o.chain ? 'Kette ' : 'Leine + Kette ') + f(o.L), '#dcd7e4', 'end', 11);
+      g += `<line x1="${left + 4}" y1="20" x2="${left + 54}" y2="20" stroke="#9072c5" stroke-width="2.4" stroke-linecap="round"/><polygon points="${left + 62},20 ${left + 52},15 ${left + 52},25" fill="#9072c5"/>`;
+      g += T(left + 72, 24, 'Wind ' + o.wind + ' kn', '#9072c5', 'start', 11);
+      if (ve > 1.05) g += T(W - 10, 24, 'Tiefe ' + ve.toFixed(1).replace('.', ',') + '× überhöht', '#9072c5', 'end', 10);
+      return `<svg viewBox="0 0 ${W} ${H}" class="nt-wind-svg" role="img" aria-label="Ankerlage im Längsschnitt: Anker, Kette als Katenarie, Boot" style="width:100%;height:auto;display:block">${g}</svg>`;
+    }
+
+    function sunPosition(y, m, d, h, mi, s) {
+      if (m <= 2) { y -= 1; m += 12; }
+      const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+      const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5 + (h + mi / 60 + s / 3600) / 24;
+      const T = (jd + 69 / 86400 - 2451545) / 36525, R = Math.PI / 180;
+      const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+      const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * R;
+      const C = (1.914602 - 0.004817 * T) * Math.sin(M) + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+      const om = (125.04 - 1934.136 * T) * R;
+      const lam = (L0 + C - 0.00569 - 0.00478 * Math.sin(om)) * R;
+      const eps = (23.439291 - 0.0130042 * T + 0.00256 * Math.cos(om)) * R;
+      const ra = (Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) / R + 360) % 360;
+      const dec = Math.asin(Math.sin(eps) * Math.sin(lam)) / R;
+      const gmst = (280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T) % 360;
+      const gast = gmst - 0.00478 * Math.sin(om) * Math.cos(eps);
+      return { gha: (((gast - ra) % 360) + 360) % 360, dec };
+    }
+
+    const toolList = document.getElementById('toolList');
+    const formEl = document.getElementById('form');
+    const toolTitle = document.getElementById('toolTitle');
+    const toolDesc = document.getElementById('toolDesc');
+    const toolEyebrow = document.getElementById('toolEyebrow');
+    const resultBox = document.getElementById('resultBox');
+    const toolSearch = document.getElementById('toolSearch');
+
+    let currentTool = 'besteck';
+
+    function renderToolList(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const entries = Object.entries(calculators).filter(([key, tool]) => {
+        const hay = `${tool.label} ${tool.description} ${tool.group}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+
+      toolList.innerHTML = entries.map(([key, tool]) => `
+        <button class="tool-item ${key === currentTool ? 'active' : ''}" data-key="${key}" type="button">
+          <strong>${tool.label}</strong>
+          <small>${tool.description}</small>
+        </button>
+      `).join('');
+
+      toolList.querySelectorAll('.tool-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentTool = btn.dataset.key;
+          renderCalculator();
+        });
+      });
+    }
+
+    function renderCalculator() {
+      const tool = calculators[currentTool];
+      toolTitle.textContent = tool.label;
+      toolDesc.textContent = tool.description;
+      toolEyebrow.textContent = tool.group;
+
+      const inp = (p, f) => `<input type="number" step="any" ${p.min !== undefined ? 'min="' + p.min + '"' : ''} ${p.max !== undefined ? 'max="' + p.max + '"' : ''} placeholder="${p.ph || ''}" inputmode="decimal" value="${p.def ?? ''}" data-def="${p.def ?? ''}" data-field="${p.name}" aria-label="${f.label} ${p.ph || ''}">`;
+      formEl.innerHTML = '<div class="calc-form">' + tool.fields.map(field => field.kind === 'select' ? `
+        <div class="field${field.wide ? ' wide' : ''}">
+          <label>${field.label}</label>
+          <select data-field="${field.name}" data-def="${field.opts[0][0]}">${field.opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
+        </div>` : field.kind === 'multi' ? `
+        <div class="field wide">
+          <label>${field.label}</label>
+          <div class="grp">${field.parts.map(p => inp(p, field)).join('')}${field.sel ? `<select data-field="${field.sel.name}" data-def="${field.sel.opts[0]}" aria-label="${field.label}">${field.sel.opts.map(o => `<option>${o}</option>`).join('')}</select>` : ''}</div>
+        </div>` : `
+        <div class="field">
+          <label>${field.label}</label>
+          <input type="${field.type || 'number'}" value="${field.value ?? ''}" data-def="${field.value ?? ''}" data-field="${field.name}" ${field.type === 'time' || field.type === 'date' ? '' : 'step="any"'}>
+        </div>
+      `).join('') + '</div>' + (tool.example ? '<div class="button-row" style="margin-top:12px"><button type="button" class="secondary" id="exBtn">Beispiel laden</button></div>' : '');
+      const ex = document.getElementById('exBtn');
+      if (ex) ex.addEventListener('click', () => { Object.entries(tool.example).forEach(([k, val]) => { const el = formEl.querySelector(`[data-field="${k}"]`); if (el) el.value = val; }); calculateCurrent(); });
+      lastResult = null;
+
+      renderToolList(toolSearch.value);
+      resultBox.textContent = 'Ergebnis erscheint hier.';
+      let exBox = document.getElementById('explainBox');
+      if (!exBox) { exBox = document.createElement('div'); exBox.id = 'explainBox'; exBox.className = 'explain'; resultBox.parentNode.insertBefore(exBox, resultBox.nextSibling); }
+      exBox.innerHTML = tool.explain || '';
+      exBox.style.display = tool.explain ? 'block' : 'none';
+      formEl.oninput = formEl.onchange = tool.live ? calculateCurrent : null;
+      if (tool.live) calculateCurrent();
+    }
+
+    let lastResult = null;
+    function readValues() {
+      const values = {};
+      formEl.querySelectorAll('[data-field]').forEach(el => { values[el.dataset.field] = el.value; });
+      return values;
+    }
+    function fieldText(field, v) {
+      if (field.kind === 'select') { const o = field.opts.find(o => o[0] === v[field.name]); return o ? o[1] : v[field.name]; }
+      if (field.kind === 'multi') {
+        const sep = field.parts.length === 3 && field.parts[0].name === 'day' ? '.' : (field.parts.length === 3 && field.parts[0].name === 'uh' ? ':' : ' ');
+        const unit = field.parts.length === 3 && !['day', 'uh'].includes(field.parts[0].name) ? ['° ', "' ", '"'] : null;
+        let t = field.parts.map((p, i) => (v[p.name] === '' ? '0' : v[p.name]) + (unit ? unit[i] : (i < 2 ? sep : ''))).join('').trim();
+        if (field.parts.length === 1) t = v[field.parts[0].name] + '°';
+        if (field.sel) t += ' ' + v[field.sel.name];
+        return t;
+      }
+      return v[field.name];
+    }
+    function calculateCurrent() {
+      const tool = calculators[currentTool];
+      const values = readValues();
+      const result = tool.calc(values);
+      if (result.error) {
+        resultBox.innerHTML = '<span class="calc-err">' + result.error + '</span>';
+        lastResult = null;
+        return;
+      }
+      resultBox.innerHTML = (result.graphic ? '<div class="calc-graphic">' + result.graphic + '</div>' : '') + '<div class="result-list">' + result.items.map(item => `
+        <div class="row-result"><span>${item.label}</span><b>${item.value}</b></div>
+      `).join('') + '</div>' + (result.steps ? '<div class="steps"><h4>Rechenweg</h4>' + result.steps.map(s => `<div class="row-result"><span>${s.label}</span><b>${s.value}</b></div>`).join('') + (result.note ? '<p style="margin:10px 0 0;color:var(--nt-muted)">' + result.note + '</p>' : '') + '</div>' : '');
+      lastResult = { tool, values, result };
+    }
+
+    function openPrint() {
+      if (!lastResult) calculateCurrent();
+      if (!lastResult) return;
+      const { tool, values, result } = lastResult;
+      const rows = a => a.map(i => `<tr><td>${i.label}</td><td>${i.value}</td></tr>`).join('');
+      const ins = tool.fields.map(f => ({ label: f.label, value: fieldText(f, values) }));
+      const now = new Date();
+      document.getElementById('pmSheet').innerHTML = `
+        <h1>NavTool · ${tool.label}</h1>
+        <div class="meta">navtool.de · Rechenblatt · erstellt am ${now.toLocaleDateString('de-DE')} um ${now.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})} Uhr</div>
+        <h2>Eingaben</h2><table>${rows(ins)}</table>
+        <h2>Ergebnis</h2>${result.graphic ? '<div class="pm-gfx">' + result.graphic + '</div>' : ''}<table>${rows(result.items)}</table>
+        ${result.steps ? '<h2>Rechenweg</h2><table>' + rows(result.steps) + '</table>' : ''}
+        ${result.note ? '<p class="meta">' + result.note + '</p>' : ''}
+        <div class="disc"><b>Hinweis:</b> Alle Angaben ohne Gewähr. Diese Berechnung ersetzt weder Nautisches Jahrbuch noch eine sorgfältige Navigation nach guter Seemannschaft.</div>`;
+      document.getElementById('printModal').classList.add('open');
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', calculateCurrent);
+    document.getElementById('pdfBtn').addEventListener('click', openPrint);
+    document.getElementById('pmClose').addEventListener('click', () => document.getElementById('printModal').classList.remove('open'));
+    document.getElementById('pmPrint').addEventListener('click', () => window.print());
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      formEl.querySelectorAll('[data-field]').forEach(el => { el.value = el.dataset.def ?? ''; });
+      resultBox.textContent = 'Ergebnis erscheint hier.';
+      lastResult = null;
+    });
+    toolSearch.addEventListener('input', (e) => renderToolList(e.target.value));
+
+    renderToolList();
+    renderCalculator();
+  </script>
+  <script src="/assets/navtool-global.js"></script>
+</body>
+</html>

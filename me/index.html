@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2a0f5e">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>Simon Fischer</title>
+<meta name="description" content="Simon Fischer — Nautik, Technik, Entwicklung">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --violet:#7c3aed; --violet-d:#2a0f5e; --mint:#7cf2b6; --yellow:#ffe14d; --pink:#ff9bd6; --cream:#fff4dc; --lav:#cdbbff; --ink:#16082b;
+    --spring:cubic-bezier(.34,1.56,.64,1); --out:cubic-bezier(.2,.8,.2,1);
+    --hand:"Caveat","Bradley Hand","Segoe Print",cursive;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:var(--violet-d);color:var(--cream);font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:0}
+  body::before{width:46vmax;height:46vmax;left:-14vmax;top:-18vmax;background:var(--violet);animation:drift 16s ease-in-out infinite alternate}
+  body::after{width:36vmax;height:36vmax;right:-12vmax;bottom:-14vmax;background:#c026d3;opacity:.35;animation:drift 20s ease-in-out infinite alternate-reverse}
+  @keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.12)}}
+
+  header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,44px);pointer-events:none}
+  header a,header button{pointer-events:auto}
+  .name{display:flex;align-items:center;text-decoration:none}
+  .name img{height:38px;width:auto;display:block;transition:transform .4s var(--spring)}
+  .name:hover img{transform:rotate(-3deg) scale(1.06)}
+  .links{display:flex;gap:10px;align-items:center}
+  .links a,.open-links{font-family:var(--hand);font-size:22px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--yellow);border:2.5px solid var(--ink);border-radius:999px;padding:3px 16px 5px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .35s var(--spring),box-shadow .2s;animation:pop .7s var(--spring) both}
+  .links a:nth-child(3){background:var(--mint);animation-delay:.12s}.links a:nth-child(2){background:var(--pink);animation-delay:.06s}
+  .links a:hover,.open-links:hover{transform:translate(-1px,-3px) rotate(-2deg);box-shadow:5px 6px 0 var(--ink)}
+  .links a:active,.open-links:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  @keyframes pop{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+
+  .stage{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:88px 16px 130px}
+  .book-shell{width:min(920px,96vw);height:min(560px,66vh);position:relative;perspective:1800px;user-select:none;animation:rise .9s var(--out) .1s both}
+  @keyframes rise{from{opacity:0;transform:translateY(40px) rotate(1.2deg)}to{opacity:1;transform:none}}
+  .book{width:100%;height:100%;position:relative;border-radius:30px;overflow:hidden;border:3px solid var(--ink);box-shadow:10px 12px 0 var(--ink);background:var(--violet);cursor:grab;touch-action:none}
+  .book.dragging{cursor:grabbing}
+  .page{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(30px,6vw,64px) clamp(26px,5vw,72px);opacity:0;transform:translateX(60px) rotate(1.5deg) scale(.98);transition:opacity .5s var(--out),transform .6s var(--spring);pointer-events:none;color:var(--ink)}
+  .page.active{opacity:1;transform:none;pointer-events:auto;z-index:2}
+  .page.prev{opacity:0;transform:translateX(-60px) rotate(-1.5deg) scale(.98)}
+  .book.dragging .page.active{transition:none}
+  .page[data-page="0"]{background:linear-gradient(135deg,#7c3aed,#4c1d95);color:var(--cream)}
+  .page[data-page="1"]{background:var(--yellow)}
+  .page[data-page="2"]{background:var(--mint)}
+  .page[data-page="3"]{background:var(--pink)}
+  .page[data-page="4"]{background:var(--cream)}
+  .page[data-page="5"]{background:var(--violet);color:var(--cream)}
+  .page[data-page="6"]{background:var(--lav)}
+  .page-deco{position:absolute;pointer-events:none;opacity:.9;color:currentColor;animation:spin 22s linear infinite}
+  .page-deco *{stroke:currentColor!important}
+  .page[data-page="0"] .page-deco{color:var(--yellow)}
+  .page-deco.top-right{top:22px;right:26px;width:96px;height:96px}
+  .page-deco.bottom-left{bottom:26px;left:26px;width:74px;height:74px;animation-duration:30s;animation-direction:reverse}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .page-num{font-family:var(--hand);font-size:26px;font-weight:700;margin-bottom:10px;display:inline-block;width:fit-content;padding:0 12px 2px;border:2.5px solid currentColor;border-radius:999px;transform:rotate(-3deg)}
+  .page h2{font-family:var(--hand);font-size:clamp(40px,6.4vw,64px);font-weight:700;line-height:1.02;margin-bottom:22px}
+  .page h2::after{content:"";display:block;width:150px;height:14px;margin-top:10px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 14'%3E%3Cpath d='M3 8 C20 1 30 13 48 7 C66 1 76 13 96 7 C114 1 128 12 147 5' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 14'%3E%3Cpath d='M3 8 C20 1 30 13 48 7 C66 1 76 13 96 7 C114 1 128 12 147 5' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;clip-path:inset(0 100% 0 0)}
+  .page.active h2::after{animation:draw .8s var(--out) .45s forwards}
+  @keyframes draw{to{clip-path:inset(0 0 0 0)}}
+  .page p{font-size:clamp(16px,2.1vw,19px);line-height:1.65;max-width:540px;font-weight:500}
+  .page p strong{font-weight:800}
+  /* Text schreibt sich gestaffelt ein */
+  .page .page-num,.page h2,.page p,.page .subtitle{opacity:0;transform:translateY(18px)}
+  .page.active .page-num{animation:up .6s var(--spring) .12s forwards}
+  .page.active h2{animation:up .7s var(--spring) .2s forwards}
+  .page.active .subtitle{animation:up .7s var(--spring) .32s forwards}
+  .page.active p{animation:up .7s var(--out) .42s forwards}
+  @keyframes up{to{opacity:1;transform:none}}
+  .page.cover h2{font-size:clamp(52px,10vw,92px);color:var(--mint);margin-bottom:10px}
+  .page.cover .subtitle{font-family:var(--hand);font-size:clamp(26px,4vw,34px);font-weight:700;color:var(--yellow);margin-bottom:22px}
+  .page.cover p{color:var(--cream)}
+  .page[data-page="5"] h2{color:var(--yellow)}
+
+  .ribbon{position:fixed;left:-2%;right:-2%;bottom:-2px;z-index:45;height:42px;background:var(--yellow);border-top:3px solid var(--ink);overflow:hidden;transform:rotate(-.8deg);display:flex;align-items:center}
+  .ribbon .track{display:flex;white-space:nowrap;animation:slide 26s linear infinite;font-family:var(--hand);font-size:25px;font-weight:700;color:var(--ink);padding-top:2px}
+  .ribbon span{padding:0 18px}.ribbon span::after{content:"✦";margin-left:36px;color:var(--violet)}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  .book-controls{position:fixed;bottom:52px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:26px;padding:8px 20px;z-index:40}
+  .nav-btn{width:52px;height:52px;border-radius:50%;border:2.5px solid var(--ink);background:var(--cream);display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:3px 4px 0 var(--ink);transition:transform .35s var(--spring),box-shadow .2s,background .2s}
+  .nav-btn:hover:not(:disabled){background:var(--mint);transform:translate(-1px,-3px) rotate(-4deg);box-shadow:5px 7px 0 var(--ink)}
+  .nav-btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .nav-btn:disabled{opacity:.35;cursor:default}
+  .nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .dots{display:flex;gap:9px;align-items:center}
+  .dot{width:12px;height:12px;border-radius:50%;background:transparent;border:2.5px solid var(--cream);padding:0;cursor:pointer;transition:background .25s,transform .35s var(--spring)}
+  .dot.active{background:var(--yellow);border-color:var(--yellow);transform:scale(1.35)}
+  .hint{position:fixed;bottom:112px;left:50%;transform:translateX(-50%) rotate(-2deg);font-family:var(--hand);font-size:24px;font-weight:700;color:var(--yellow);pointer-events:none;transition:opacity .4s;z-index:41;animation:wob 2.4s ease-in-out infinite}
+  @keyframes wob{50%{transform:translateX(-50%) rotate(2deg) translateY(-4px)}}
+  .hint.hide{opacity:0}
+
+  .overlay{position:fixed;inset:0;background:rgba(42,15,94,.97);z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;overflow-y:auto}
+  .overlay.open{display:flex}
+  .overlay-inner{max-width:460px;width:100%}
+  .overlay h3{font-family:var(--hand);font-size:54px;font-weight:700;color:var(--mint);margin-bottom:18px;transform:rotate(-2deg)}
+  .project-list button{display:block;width:100%;text-align:left;padding:14px 18px;margin-bottom:12px;border:2.5px solid var(--ink);border-radius:20px;background:var(--cream);cursor:pointer;color:var(--ink);font-family:inherit;box-shadow:4px 5px 0 var(--ink);transition:transform .35s var(--spring),box-shadow .2s,background .2s}
+  .project-list button:nth-child(4n+1){background:var(--yellow)}.project-list button:nth-child(4n+2){background:var(--mint)}.project-list button:nth-child(4n+3){background:var(--pink)}.project-list button:nth-child(4n){background:var(--lav)}
+  .project-list button:hover{transform:translate(-2px,-4px) rotate(-1deg);box-shadow:7px 9px 0 var(--ink)}
+  .project-list .label{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;opacity:.7;margin-bottom:2px}
+  .project-list .title{font-family:var(--hand);font-size:32px;font-weight:700;line-height:1.05}
+  .close-btn{position:absolute;top:22px;right:22px;width:46px;height:46px;border:2.5px solid var(--ink);border-radius:50%;background:var(--yellow);font-size:26px;cursor:pointer;color:var(--ink);line-height:1;box-shadow:3px 3px 0 var(--ink);transition:transform .35s var(--spring)}
+  .close-btn:hover{transform:rotate(90deg)}
+
+  .modal-backdrop{position:fixed;inset:0;background:rgba(22,8,43,.6);z-index:100;display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+  .modal-backdrop.open{display:flex}
+  .modal{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:26px;width:min(400px,100%);padding:30px 28px 28px;box-shadow:8px 10px 0 var(--ink);position:relative;animation:modalIn .5s var(--spring)}
+  @keyframes modalIn{from{opacity:0;transform:translateY(24px) rotate(-3deg) scale(.9)}to{opacity:1;transform:none}}
+  .modal-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border:2.5px solid var(--ink);border-radius:50%;background:var(--pink);font-size:22px;cursor:pointer;color:var(--ink);line-height:1}
+  .modal .label{display:inline-block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:800;background:var(--mint);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;margin-bottom:10px}
+  .modal h4{font-family:var(--hand);font-size:40px;font-weight:700;margin-bottom:10px;line-height:1.05}
+  .modal p{font-size:15px;line-height:1.6;margin-bottom:22px;font-weight:500}
+  .modal-link{display:inline-flex;align-items:center;gap:8px;padding:10px 22px 12px;border-radius:999px;background:var(--violet);color:var(--cream);font-family:var(--hand);font-size:24px;font-weight:700;text-decoration:none;border:2.5px solid var(--ink);box-shadow:3px 4px 0 var(--ink);transition:transform .35s var(--spring)}
+  .modal-link:hover{transform:translate(-1px,-3px) rotate(-2deg)}
+  .modal-link.disabled{background:#d9cfe9;color:#6d5e86;pointer-events:none;box-shadow:none}
+
+  @media (max-width:600px){
+    .book-shell{height:min(480px,60vh)}.page{padding:26px 20px}.name img{height:30px}
+    .links a,.open-links{font-size:18px;padding:2px 11px 4px}.links{gap:6px}.stage{padding-bottom:140px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    body::before,body::after,.page-deco,.ribbon .track,.hint{animation:none}
+    .page,.modal{transition:none;animation:none}
+    .page .page-num,.page h2,.page p,.page .subtitle{opacity:1;transform:none;animation:none!important}
+    .page h2::after{clip-path:none;animation:none!important}
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="name" id="homeBtn" aria-label="Start"><img src="/pic/allgemein/logo.svg" alt="NavTool"></a>
+  <div class="links">
+    <button class="open-links" id="openProjects">Projekte</button>
+    <a href="https://www.instagram.com/thesimonfischer" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://www.linkedin.com/in/simon-luca-fischer-5b88013bb/" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</header>
+
+<div class="stage">
+  <div class="book-shell">
+    <div class="book" id="book">
+
+      <div class="page cover active" data-page="0">
+        <div class="page-num">01</div>
+        <h2>Simon<br>Fischer</h2>
+        <div class="subtitle">Nautik · Technik · Entwicklung</div>
+        <p>
+          Ich verbinde maritime Technologie, Programmierung und praktische Entwicklung – und erzähle davon in eigenen Projekten
+        </p>
+        <svg class="page-deco top-right" viewBox="0 0 100 100" fill="none" stroke="#38196c" stroke-width="1.2">
+          <circle cx="50" cy="50" r="38"/>
+          <path d="M50 18 L54 46 L82 50 L54 54 L50 82 L46 54 L18 50 L46 46 Z"/>
+        </svg>
+      </div>
+
+      <div class="page" data-page="1">
+        <div class="page-num">02</div>
+        <h2>Zwischen Brücke<br>und Code</h2>
+        <p>
+          Ich studiere Nautik und beschäftige mich mit Navigation, Schifffahrt und den technischen Systemen, die moderne maritime Anwendungen möglich machen. Parallel dazu programmiere und baue ich – oft an der Schnittstelle von See und Software.
+        </p>
+      </div>
+
+      <div class="page" data-page="2">
+        <div class="page-num">03</div>
+        <h2>Forschung<br>& Praxis</h2>
+        <p>
+          Neben dem Studium arbeite ich an der Hochschule und bin in ein Forschungsprojekt eingebunden. Dabei entstehen praktische Lösungen und neue technische Ansätze – weniger Theorie auf dem Papier, mehr funktionierende Dinge.
+        </p>
+      </div>
+
+      <div class="page" data-page="3">
+        <div class="page-num">04</div>
+        <h2>Entwickeln &<br>Experimentieren</h2>
+        <p>
+          Programmieren, 3D-Druck, Elektronik und digitale Werkzeuge gehören zu meinem Alltag. HTML, CSS, JavaScript, Arduino, FreeCAD, Slicer und OpenCPN – ich nutze, was nötig ist, um Ideen greifbar zu machen.
+        </p>
+      </div>
+
+      <div class="page" data-page="4">
+        <div class="page-num">05</div>
+        <h2>Jenseits der<br>Gleichung</h2>
+        <p>
+          <strong>Ein guter Roman.</strong> Eine biografisch inspirierte Erzählung, Selbstfindung und den eigenen Lebensweg. Literatur und gelebte Erfahrung treffen sich hier – und es beruht auf einer wahren Geschichte.
+        </p>
+      </div>
+
+      <div class="page" data-page="5">
+        <div class="page-num">06</div>
+        <h2>Was mich<br>antreibt</h2>
+        <p>
+          Ich baue Dinge, die nützlich sein sollen: Navigationshilfen, Rechner, Offline-Apps, interaktive Webprojekte. Alles gehört für mich zusammen – Technik und Erzählung, System und Geschichte.
+        </p>
+      </div>
+
+      <div class="page" data-page="6">
+        <div class="page-num">07</div>
+        <h2>Weiter</h2>
+        <p>
+          Das war erst der Anfang. Weitere Ideen & Experimente folgen. Wenn du sehen möchtest, woran ich gerade arbeite – schau dir die Projekte an oder melde dich einfach.
+        </p>
+        <svg class="page-deco bottom-left" viewBox="0 0 80 80" fill="none" stroke="#38196c" stroke-width="1.3">
+          <path d="M15 55 Q40 15 65 55"/>
+          <path d="M20 45 Q40 20 60 45"/>
+          <circle cx="40" cy="58" r="4"/>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<p class="hint" id="hint">← wischen oder ziehen →</p>
+
+<div class="book-controls">
+  <button class="nav-btn" id="prevBtn" aria-label="Vorherige Seite" disabled>
+    <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" id="nextBtn" aria-label="Nächste Seite">
+    <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+</div>
+
+<div class="ribbon" aria-hidden="true"><div class="track"><span>Nautik</span><span>Technik</span><span>Entwicklung</span><span>NavTool</span><span>Roman</span><span>Offline-Apps</span><span>Nautik</span><span>Technik</span><span>Entwicklung</span><span>NavTool</span><span>Roman</span><span>Offline-Apps</span></div></div>
+
+<!-- Projekte Liste -->
+<div class="overlay" id="projectsOverlay">
+  <button class="close-btn" id="closeProjects" aria-label="Schließen">×</button>
+  <div class="overlay-inner">
+    <h3>Projekte</h3>
+    <div class="project-list" id="projectList">
+      <!-- wird per JS gefüllt -->
+    </div>
+  </div>
+</div>
+
+<!-- Kleines Fenster für ein Projekt -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose" aria-label="Schließen">×</button>
+    <div class="label" id="modalLabel"></div>
+    <h4 id="modalTitle"></h4>
+    <p id="modalDesc"></p>
+    <a class="modal-link" id="modalLink" href="#" target="_blank" rel="noopener">Öffnen →</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ========== PROJEKTE DATEN ==========
+  const projects = [
+    {
+      id: 'navtool',
+      label: 'Featured',
+      title: 'NavTool',
+      desc: 'Eine digitale Plattform für maritime Navigation, Wetter und navigatorische Berechnungen. Wetter & Charts, Seekarte, Rechner, COLREG, NAVTEX, Simulator und Offline-App – an einem Ort.',
+      url: 'https://navtool.de'
+    },
+    {
+      id: 'roman',
+      label: 'Roman',
+      title: 'Jenseits der Gleichung',
+      desc: 'Ein eigenes Romanprojekt. Eine biografisch inspirierte Erzählung über Autismus, Selbstfindung und den eigenen Lebensweg. Literatur und gelebte Erfahrung treffen sich hier.',
+      url: 'https://simonfischer1.github.io/jenseits-der-gleichung/'
+    },
+    {
+      id: 'wohnheim',
+      label: 'Website',
+      title: 'Studentenwohnheim',
+      desc: 'Eine interaktive Website für das Studentenwohnheim FlaggeWest in Elsfleth – mit eigener visueller Identität und klarer Struktur.',
+      url: 'https://simonfischer1.github.io/flagge/'
+    },
+    {
+      id: 'homepanel',
+      label: 'In Entwicklung',
+      title: 'HomePanel',
+      desc: 'Ein persönliches Steuerungs-Panel für Zuhause. Lichter, Geräte und Abläufe an einem Ort – übersichtlich, schlicht und von mir selbst gebaut. Keine App aus dem Store, sondern ein eigenes System.',
+      url: null
+    }
+  ];
+
+  // Liste füllen
+  const list = document.getElementById('projectList');
+  projects.forEach(p => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = '<div class="label">' + p.label + '</div><div class="title">' + p.title + '</div>';
+    btn.addEventListener('click', () => openModal(p));
+    list.appendChild(btn);
+  });
+
+  // Modal
+  const backdrop = document.getElementById('modalBackdrop');
+  const modalLabel = document.getElementById('modalLabel');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+  const modalLink = document.getElementById('modalLink');
+
+  function openModal(p) {
+    modalLabel.textContent = p.label;
+    modalTitle.textContent = p.title;
+    modalDesc.textContent = p.desc;
+    if (p.url) {
+      modalLink.href = p.url;
+      modalLink.textContent = 'Öffnen →';
+      modalLink.classList.remove('disabled');
+      modalLink.style.display = '';
+    } else {
+      modalLink.removeAttribute('href');
+      modalLink.textContent = 'Demnächst';
+      modalLink.classList.add('disabled');
+    }
+    backdrop.classList.add('open');
+  }
+
+  function closeModal() {
+    backdrop.classList.remove('open');
+  }
+
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  backdrop.addEventListener('click', e => {
+    if (e.target === backdrop) closeModal();
+  });
+
+  // ========== BUCH ==========
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const book = document.getElementById('book');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsWrap = document.getElementById('dots');
+  const hint = document.getElementById('hint');
+  const total = pages.length;
+  let current = 0;
+  let hintHidden = false;
+
+  pages.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.setAttribute('aria-label', 'Seite ' + (i + 1));
+    d.addEventListener('click', () => goTo(i));
+    dotsWrap.appendChild(d);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function show(index) {
+    pages.forEach((p, i) => {
+      p.classList.remove('active', 'prev');
+      if (i === index) p.classList.add('active');
+      else if (i < index) p.classList.add('prev');
+    });
+    dots.forEach((d, i) => d.classList.toggle('active', i === index));
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === total - 1;
+    current = index;
+
+    if (!hintHidden && index > 0) {
+      hint.classList.add('hide');
+      hintHidden = true;
+    }
+  }
+
+  function goTo(i) {
+    if (i < 0 || i >= total) return;
+    show(i);
+  }
+  function goNext() { goTo(current + 1); }
+  function goPrev() { goTo(current - 1); }
+
+  prevBtn.addEventListener('click', goPrev);
+  nextBtn.addEventListener('click', goNext);
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault();
+      goNext();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === 'Escape') {
+      closeModal();
+      closeOverlay();
+    }
+  });
+
+  let startX = 0, startY = 0, dx = 0, dragging = false, moved = false;
+  const THRESHOLD = 55;
+  const MAX = 160;
+
+  function onDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragging = true;
+    moved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    dx = 0;
+    book.classList.add('dragging');
+    if (book.setPointerCapture) book.setPointerCapture(e.pointerId);
+  }
+
+  function onMove(e) {
+    if (!dragging) return;
+    const x = e.clientX - startX;
+    const y = e.clientY - startY;
+
+    if (!moved && Math.abs(y) > Math.abs(x) && Math.abs(y) > 14) {
+      dragging = false;
+      book.classList.remove('dragging');
+      reset();
+      return;
+    }
+
+    moved = true;
+    dx = x;
+
+    const active = pages[current];
+    if (active) {
+      const c = Math.max(-MAX, Math.min(MAX, x));
+      active.style.transform = 'translateX(' + c + 'px) scale(0.99)';
+      active.style.opacity = Math.max(0.4, 1 - Math.abs(c) / 220);
+    }
+  }
+
+  function onUp() {
+    if (!dragging) return;
+    dragging = false;
+    book.classList.remove('dragging');
+    reset();
+
+    if (Math.abs(dx) > THRESHOLD) {
+      if (dx < 0) goNext();
+      else goPrev();
+    }
+  }
+
+  function reset() {
+    const active = pages[current];
+    if (active) {
+      active.style.transform = '';
+      active.style.opacity = '';
+    }
+  }
+
+  book.addEventListener('pointerdown', onDown);
+  book.addEventListener('pointermove', onMove);
+  book.addEventListener('pointerup', onUp);
+  book.addEventListener('pointercancel', onUp);
+
+  book.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    startX = t.clientX;
+    startY = t.clientY;
+    dx = 0;
+    dragging = true;
+    moved = false;
+    book.classList.add('dragging');
+  }, { passive: true });
+
+  book.addEventListener('touchmove', e => {
+    if (!dragging || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const x = t.clientX - startX;
+    const y = t.clientY - startY;
+
+    if (!moved && Math.abs(y) > Math.abs(x) && Math.abs(y) > 14) {
+      dragging = false;
+      book.classList.remove('dragging');
+      reset();
+      return;
+    }
+    moved = true;
+    dx = x;
+    e.preventDefault();
+
+    const active = pages[current];
+    if (active) {
+      const c = Math.max(-MAX, Math.min(MAX, x));
+      active.style.transform = 'translateX(' + c + 'px) scale(0.99)';
+      active.style.opacity = Math.max(0.4, 1 - Math.abs(c) / 220);
+    }
+  }, { passive: false });
+
+  book.addEventListener('touchend', () => {
+    if (!dragging) return;
+    dragging = false;
+    book.classList.remove('dragging');
+    reset();
+    if (Math.abs(dx) > THRESHOLD) {
+      if (dx < 0) goNext();
+      else goPrev();
+    }
+  }, { passive: true });
+
+  // Overlay
+  const overlay = document.getElementById('projectsOverlay');
+  document.getElementById('openProjects').addEventListener('click', () => {
+    overlay.classList.add('open');
+  });
+  document.getElementById('closeProjects').addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeOverlay();
+  });
+  function closeOverlay() {
+    overlay.classList.remove('open');
+  }
+
+  document.getElementById('homeBtn').addEventListener('click', e => {
+    e.preventDefault();
+    goTo(0);
+  });
+})();
+</script>
+</body>
+</html>

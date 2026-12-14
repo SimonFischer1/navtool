@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quiz · NavTool</title>
+<meta name="theme-color" content="#08050c">
+<link rel="icon" href="/pic/allgemein/icon-192.png">
+<style>
+/* Fallback: gleiche NavTool-Werte, falls /assets/navtool-global.css nicht geladen wird (z. B. Datei direkt geöffnet). Steht vor dem Link, die echte Datei gewinnt. */
+:root{--nt-bg:#08050c;--nt-text:#f6f5f7;--nt-muted:#967ac8;--nt-muted-2:#615871;--nt-teal:#7cf2b6;--nt-line:rgba(255,255,255,.09);--nt-line-strong:rgba(255,255,255,.16);--nt-bad:#ff7070;--nt-ok:#7cf2b6;--nt-sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,rgba(124,242,182,.07),transparent 70%),#08050c;color:var(--nt-text);font:400 16px/1.6 var(--nt-sf);letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.nt-kicker{color:var(--nt-teal);font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.fb{position:sticky;top:0;z-index:50;padding:16px 24px;border-bottom:1px solid var(--nt-line);background:rgba(8,5,12,.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between}
+.fb a{color:var(--nt-teal)}.fb span{color:var(--nt-muted-2)}
+</style>
+<link rel="stylesheet" href="/assets/navtool-global.css">
+<style>
+:root{--acc:var(--nt-teal);--on:#0f071d;--ok:var(--nt-ok);--bad:var(--nt-bad);--line:var(--nt-line);--mute:var(--nt-muted);--ink:var(--nt-text)}
+body{margin:0}
+.qz{width:min(1200px,calc(100% - 32px));margin:0 auto;padding:64px 0 24px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);align-items:center;gap:48px}
+.hero-title{margin:18px 0 20px;font-size:clamp(76px,13vw,170px);line-height:.8;letter-spacing:-.09em;font-weight:950}
+.hero-title span,.score{color:var(--acc)}
+.sub{color:#a991d2;font-size:18px;line-height:1.8;max-width:560px;margin:0}
+.radar-wrap{position:relative;display:grid;place-items:center;min-height:400px}
+.radar{position:relative;width:min(400px,78vw);aspect-ratio:1;border-radius:50%;border:1px solid rgba(124,242,182,.2);background:radial-gradient(circle,rgba(124,242,182,.06),transparent 58%);box-shadow:inset 0 0 90px rgba(124,242,182,.04),0 0 80px rgba(124,242,182,.04)}
+.radar::before,.radar::after{content:"";position:absolute;border:1px solid rgba(124,242,182,.12);border-radius:50%}
+.radar::before{inset:14%}.radar::after{inset:29%}
+.rx,.ry{position:absolute;background:rgba(124,242,182,.14)}
+.rx{left:5%;right:5%;top:50%;height:1px}.ry{top:5%;bottom:5%;left:50%;width:1px}
+.rsw{position:absolute;left:50%;top:50%;width:48%;height:2px;transform-origin:left center;background:linear-gradient(90deg,var(--acc),transparent);filter:drop-shadow(0 0 8px var(--acc));animation:sweep 4s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.rd{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 18px var(--acc)}
+.ship{position:absolute;left:50%;top:50%;width:72px;height:72px;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;border:1px solid var(--acc);background:rgba(124,242,182,.06);color:var(--acc);font-size:28px;font-weight:900;box-shadow:0 0 40px rgba(124,242,182,.1)}
+.rl{position:absolute;padding:6px 8px;border-radius:5px;border:1px solid var(--line);background:rgba(8,5,12,.8);color:#726883;font-size:8px;font-weight:900;letter-spacing:.1em}
+.status-row{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.01);margin-top:34px}
+.status-item{min-height:88px;padding:18px 24px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.status-item:last-child{border:0}
+.status-label,.pl{font-size:8px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--nt-muted-2)}
+.status-value{margin-top:8px;font-size:15px;font-weight:850;color:var(--acc)}
+.section-head{margin:50px 0 18px}
+.section-head h2{font-size:clamp(34px,4vw,56px);line-height:.96;letter-spacing:-.06em;margin:12px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{position:relative;overflow:hidden;padding:22px;border:1px solid rgba(124,242,182,.14);border-radius:22px;background:linear-gradient(180deg,rgba(23,16,36,.92),rgba(14,10,20,.88))}
+.panel.wide{margin-top:18px}
+.panel::after,.face::after{content:"";position:absolute;right:-32px;top:-28px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(124,242,182,.12),transparent 65%);pointer-events:none}
+.pl{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid rgba(124,242,182,.28);background:rgba(124,242,182,.04);padding:12px 16px;border-radius:12px;font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+.chip:hover{transform:translateY(-2px);border-color:rgba(124,242,182,.5)}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc);box-shadow:0 12px 28px rgba(124,242,182,.16)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles .chip{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:16px;letter-spacing:0;text-transform:none;background:rgba(124,242,182,.02);color:var(--ink)}
+.tiles .chip[aria-pressed=true]{background:rgba(124,242,182,.1);border-color:var(--acc);color:var(--ink);box-shadow:0 0 22px rgba(124,242,182,.12)}
+.tiles .chip[aria-pressed=false]{opacity:.55}
+.ti,.tool-icon{display:grid;place-items:center;flex-shrink:0;border-radius:14px;border:1px solid rgba(124,242,182,.2);background:rgba(124,242,182,.04);color:var(--acc);font-weight:900}
+.ti{width:44px;height:44px;font-size:18px}.tool-icon{width:52px;height:52px;font-size:22px}
+.tx b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.tx small{color:var(--mute);font-size:12px}
+.link{background:none;border:0;color:var(--acc);padding:2px 6px;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;width:100%;padding:0 22px;border-radius:12px;border:1px solid var(--acc);background:var(--acc);color:var(--on);font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 16px 34px rgba(124,242,182,.12);transition:transform .2s,box-shadow .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 40px rgba(124,242,182,.28)}
+.btn.alt{background:rgba(124,242,182,.04);color:var(--ink);border-color:rgba(124,242,182,.28);box-shadow:none}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.gorow{margin-top:26px}
+.hint{color:var(--nt-muted-2);font-size:12px;text-align:center;margin:12px 0 0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.play,.endw{max-width:760px;margin:0 auto}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
+.bar{height:4px;background:rgba(124,242,182,.1);border-radius:9px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s;box-shadow:0 0 10px rgba(124,242,182,.5)}
+.bar.t i{transition:width 1s linear}.bar.t.low i{background:var(--bad);box-shadow:0 0 10px rgba(255,112,112,.5)}
+.scene{perspective:1400px;margin:20px 0}
+.card{display:grid;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.8,.3,1);cursor:pointer;min-height:340px;width:100%;border:0;background:none;text-align:left;padding:0}
+.card.flip{transform:rotateY(180deg)}
+.face{position:relative;overflow:hidden;grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(124,242,182,.14);border-radius:22px;padding:24px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(23,16,36,.96),rgba(14,10,20,.92));box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.back{transform:rotateY(180deg);border-color:var(--nt-line-strong)}
+.tmeta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.tool-badge{font-size:8px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);background:rgba(124,242,182,.04);border:1px solid rgba(124,242,182,.22);border-radius:999px;padding:6px 9px}
+.q{font-size:clamp(21px,3.4vw,27px);line-height:1.3;font-weight:850;letter-spacing:-.02em;margin:auto 0}
+.tip{color:var(--nt-muted-2);font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-top:auto;padding-top:14px}
+.a{font-size:19px;font-weight:850;line-height:1.35;margin:0 0 12px}
+.e{white-space:pre-line;font-size:15px;background:rgba(124,242,182,.05);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0}
+.late{color:var(--bad);font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:56px}
+.acts .no{background:transparent;color:var(--bad);border-color:rgba(255,112,112,.4);box-shadow:none}
+.acts .yes{background:var(--ok);border-color:var(--ok)}
+.acts .one{grid-column:1/-1}
+.score{font-size:clamp(80px,15vw,150px);line-height:.8;letter-spacing:-.09em;font-weight:950;margin:18px 0}
+.res{border:1px solid rgba(124,242,182,.14);border-radius:22px;padding:8px 20px;margin:22px 0;background:linear-gradient(180deg,rgba(23,16,36,.92),rgba(14,10,20,.88))}
+.rr{padding:12px 0;border-bottom:1px solid var(--line)}.rr:last-child{border:0}
+.rr div:first-child{display:flex;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.rr .bar{margin:8px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1 1 220px}
+[hidden]{display:none!important}
+@media(max-width:980px){.hero-grid,.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.radar-wrap{min-height:320px}.radar{width:min(300px,70vw)}}
+@media(max-width:560px){.qz{padding-top:42px}.status-item{padding:14px 12px}.tiles{grid-template-columns:1fr}.sub{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.card,.bar i,.rsw{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div class="fb" id="fb" hidden><a href="https://navtool.de/">‹ NavTool</a><span>Quiz</span></div>
+<main class="qz">
+  <section id="setup">
+    <div class="hero-grid">
+      <div>
+        <div class="nt-kicker">Lernen · Karteikarten</div>
+        <h1 class="hero-title">QU<span>IZ</span></h1>
+        <p class="sub">Karteikarten zu allen Bereichen von NavTool. Antippen dreht die Karte um und zeigt Erklärung und Rechnung.</p>
+      </div>
+      <div class="radar-wrap" aria-hidden="true"><div class="radar">
+        <div class="rx"></div><div class="ry"></div><div class="rsw"></div>
+        <div class="rd" style="left:65%;top:27%"></div><div class="rd" style="left:28%;top:60%"></div><div class="rd" style="left:68%;top:73%"></div>
+        <div class="ship">?</div>
+        <div class="rl" style="top:5%;left:50%;transform:translateX(-50%)">N</div><div class="rl" style="bottom:5%;left:50%;transform:translateX(-50%)">S</div>
+        <div class="rl" style="left:3%;top:50%;transform:translateY(-50%)">W</div><div class="rl" style="right:3%;top:50%;transform:translateY(-50%)">E</div>
+      </div></div>
+    </div>
+    <div class="status-row" aria-label="Auswahl">
+      <div class="status-item"><span class="status-label">Karten</span><span class="status-value" id="stN">0</span></div>
+      <div class="status-item"><span class="status-label">Kategorien</span><span class="status-value" id="stC">0</span></div>
+      <div class="status-item"><span class="status-label">Zeit pro Karte</span><span class="status-value" id="stT">Ohne</span></div>
+    </div>
+    <div class="section-head"><div class="nt-kicker">Konfiguration</div><h2>Dein Durchgang.</h2></div>
+    <div class="grid2">
+      <div class="panel"><div class="pl">Anzahl der Fragen</div><div class="chips" id="nChips"></div></div>
+      <div class="panel"><div class="pl">Zeit pro Karte</div><div class="chips" id="tChips"></div></div>
+    </div>
+    <div class="panel wide"><div class="pl"><span>Kategorien</span><span><button class="link" id="all">Alle</button><button class="link" id="none">Keine</button></span></div><div class="tiles" id="cChips"></div></div>
+    <div class="gorow"><button class="btn" id="go">Quiz starten</button><p class="hint" id="avail"></p></div>
+  </section>
+
+  <section id="play" class="play" hidden>
+    <div class="meta"><span id="cnt"></span><span id="clock"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="bar t" id="tbarw"><i id="tbar"></i></div>
+    <div class="scene">
+      <button class="card" id="card" aria-label="Karte umdrehen">
+        <div class="face front"><div class="tmeta" id="ftag"></div><div class="q" id="fq"></div><div class="tip">Antippen zum Umdrehen</div></div>
+        <div class="face back"><div class="tmeta" id="btag"></div><div class="late" id="late" hidden>Zeit abgelaufen</div><p class="a" id="ba"></p><p class="e" id="be"></p></div>
+      </button>
+    </div>
+    <div class="acts" id="acts"></div>
+    <p class="hint">Leertaste dreht die Karte · Pfeil links: nicht gewusst · Pfeil rechts: gewusst</p>
+    <div style="text-align:center;margin-top:8px"><button class="link" id="quit">Quiz beenden</button></div>
+  </section>
+
+  <section id="end" class="endw" hidden>
+    <div class="nt-kicker">Auswertung</div>
+    <div class="score" id="sc"></div>
+    <p class="sub" id="scs"></p>
+    <div class="status-row">
+      <div class="status-item"><span class="status-label">Gewusst</span><span class="status-value" id="sOk">0</span></div>
+      <div class="status-item"><span class="status-label">Nicht gewusst</span><span class="status-value" id="sNo">0</span></div>
+      <div class="status-item"><span class="status-label">Karten</span><span class="status-value" id="sAll">0</span></div>
+    </div>
+    <div class="res" id="rl"></div>
+    <div class="row"><button class="btn" id="again">Falsche Karten wiederholen</button><button class="btn alt" id="new">Neues Quiz</button></div>
+  </section>
+</main>
+
+<script>
+/* ===== Kategorien ===== */
+const C={pe:"Peilungen",st:"Strom, Zeit & Besteck",ko:"Kompass",co:"COLREG",tn:"Tonnen & Knoten",we:"Wetter & Wind",an:"Anker, Sicht & Radar",sc:"Schiffstheorie",fu:"Funk & Simulatoren"};
+
+const IC={pe:"⌖",st:"≈",ko:"N",co:"C",tn:"▲",we:"W",an:"⚓",sc:"∑",fu:"R"};
+const meta=k=>`<div class="tool-icon">${IC[k]}</div><span class="tool-badge">${C[k]}</span>`;
+/* ===== Fragen: [Kategorie, Frage, Antwort, Erklärung / Rechnung] =====
+   Neue Fragen einfach als weitere Zeile ergänzen. */
+const Q=[
+["pe","Was ist eine Kreuzpeilung?","Zwei oder mehr Peilungen verschiedener Objekte zur selben Zeit. Der Schnittpunkt der Standlinien ist der Schiffsort.","Besser sind drei Peilungen: Ihr Dreieck (Fehlerdreieck) zeigt die Genauigkeit. Ideal sind Schnittwinkel um 90°."],
+["pe","Wie rechnet man eine Seitenpeilung in eine rechtweisende Peilung um?","rwP = Kurs + Seitenpeilung (bei Ergebnis über 360° minus 360°).","Beispiel: Kurs 060°, Seitenpeilung 045°\nrwP = 060° + 045° = 105°\n\nBeispiel 2: Kurs 300°, Seitenpeilung 100°\n300° + 100° = 400° − 360° = 040°"],
+["pe","Was besagt die Vierstrichpeilung?","Peilt man ein Objekt erst 4 Strich (45°) vorlicher als querab und dann querab (90°), ist der Abstand beim Querabkommen so groß wie die dazwischen gelaufene Strecke.","Es entsteht ein gleichschenkliges, rechtwinkliges Dreieck.\nBeispiel: 6 kn, 30 min dazwischen\nStrecke = 6 kn × 0,5 h = 3 sm\nAbstand querab = 3 sm"],
+["pe","Wie funktioniert eine Versegelungspeilung?","Zwei Peilungen desselben Objekts zu verschiedenen Zeiten. Die erste Standlinie wird um die gelaufene Strecke versegelt, der Schnitt mit der zweiten Standlinie ergibt den Ort.","Beispiel: Peilung 1 = 045° um 00:00, Peilung 2 = 135° um 00:30, 6 kn\nStrecke = 6 kn × 0,5 h = 3 sm\nStandlinie 1 um 3 sm in Kursrichtung versetzen, mit Standlinie 2 schneiden."],
+["pe","Warum ist die Kreuzpeilung genauer als die Versegelungspeilung?","Bei der Versegelungspeilung gehen Kurs-, Fahrt- und Stromfehler in den Ort ein. Die Kreuzpeilung braucht keine Versegelung.","Gelaufene Strecke = Fahrt × Zeit. Jeder Fehler in Kurs oder Fahrt verschiebt die versegelte Standlinie."],
+["st","Wie lautet die Grundformel für Strecke, Fahrt und Zeit?","Strecke = Fahrt × Zeit","1 kn = 1 sm pro Stunde\nBeispiel: 12 kn, 45 min\n12 kn × 0,75 h = 9 sm"],
+["st","Wie berechnet man die ETA?","ETA = Abfahrtszeit + Strecke ÷ Fahrt","Beispiel: Abfahrt 08:15, 54 sm bei 9 kn\n54 ÷ 9 = 6 h\nETA = 08:15 + 6 h = 14:15"],
+["st","Welche drei Größen stehen im Stromdreieck?","Kurs und Fahrt durchs Wasser, Strom (Richtung und Geschwindigkeit) und Kurs und Fahrt über Grund.","Vektoraddition: Kurs/Fahrt durchs Wasser + Strom = Kurs/Fahrt über Grund.\nIn NavTool wählst du, was bekannt ist, und die Unbekannte wird grafisch und rechnerisch gelöst."],
+["st","Wie wird Strom im Gegensatz zu Wind benannt?","Strom nach der Richtung, in die er setzt. Wind nach der Richtung, aus der er weht.","Merksatz: Der Strom geht hin, der Wind kommt her.\nStrom 090° 2 kn setzt nach Osten, Wind 090° weht aus Osten."],
+["st","Ein Schiff macht 10 kn durchs Wasser. Strom von achtern, 3 kn, gleiche Richtung. Wie schnell über Grund?","13 kn","Strom von achtern: Geschwindigkeiten addieren.\nFüG = 10 kn + 3 kn = 13 kn\nBei Gegenstrom: 10 kn − 3 kn = 7 kn"],
+["st","Wie groß ist die Stromversetzung bei 2 kn Strom in 3 Stunden?","6 sm","Versetzung = Stromgeschwindigkeit × Zeit\n2 kn × 3 h = 6 sm in Stromrichtung"],
+["st","Wie viele Meter hat eine Seemeile, und wie lang ist eine Breitenminute?","1 sm = 1852 m. Eine Breitenminute entspricht 1 sm.","60 Breitenminuten = 1 Breitengrad = 60 sm\nDeshalb misst man Distanzen am seitlichen Kartenrand."],
+["ko","Wie berechnet man den rechtweisenden Kurs aus dem Kompasskurs?","rwK = KK + Ablenkung + Missweisung (Ost positiv, West negativ)","Beispiel: KK 100°, Ablenkung 2° W, Missweisung 3° E\nrwK = 100° − 2° + 3° = 101°"],
+["ko","Was ist der Unterschied zwischen Missweisung und Ablenkung?","Missweisung: Winkel zwischen rechtweisend Nord und magnetisch Nord. Ablenkung: Fehler durch Eisen und Magnetfelder an Bord.","Missweisung hängt von Ort und Jahr ab, steht in der Seekarte.\nAblenkung hängt vom Kurs des Schiffes ab, steht in der Deviationstabelle."],
+["ko","Missweisung 4° Ost, magnetischer Kurs 080°. Wie groß ist der rechtweisende Kurs?","084°","Ost ist positiv:\nrwK = mwK + Mw = 080° + 4° = 084°\nBei West: 080° − 4° = 076°"],
+["ko","Wann steht Magnetnord östlich von rechtweisend Nord?","Bei östlicher Missweisung. Dann wird sie positiv gerechnet.","Merksatz: Ost addieren, West subtrahieren (von Kompass nach rechtweisend)."],
+["co","Welche Sektoren haben die Positionslichter eines Maschinenfahrzeugs?","Topplicht 225°, Seitenlichter je 112,5° (rot Backbord, grün Steuerbord), Hecklicht 135°.","Seitenlichter: von recht voraus bis 22,5° achterlicher als querab.\n112,5° + 112,5° = 225° (wie das Topplicht)\n225° + 135° = 360°"],
+["co","Welche Farbe haben die Seitenlichter?","Backbord rot, Steuerbord grün.","Merksatz: Backbord hat weniger Buchstaben, genau wie rot weniger hat als grün.\nOder: Wein (rot) steht links."],
+["co","Wer ist bei kreuzenden Kursen ausweichpflichtig (Regel 15)?","Wer das andere Fahrzeug an Steuerbord hat.","Das andere Fahrzeug zeigt dir dann sein rotes Seitenlicht.\nDer Ausweichpflichtige weicht möglichst früh und deutlich aus und kreuzt nicht vor dem Bug des anderen."],
+["co","Wie weichen sich zwei Maschinenfahrzeuge auf entgegengesetzten Kursen aus (Regel 14)?","Beide weichen nach Steuerbord aus.","Man sieht beide Seitenlichter und Topplichter in einer Linie.\nJeder geht nach Steuerbord und passiert Backbord an Backbord."],
+["co","Wann gilt ein Fahrzeug als Überholer (Regel 13)?","Wenn es sich aus mehr als 22,5° achterlicher als querab nähert und nur das Hecklicht sieht.","Der Überholer ist immer ausweichpflichtig, bis er vorbei und klar ist."],
+["co","Wie lauten die NATO-Buchstaben für B, Q und W?","Bravo, Quebec, Whiskey","A Alfa, B Bravo, C Charlie, D Delta, E Echo, F Foxtrot ...\nZahlen: 9 = Niner."],
+["we","Wie bestimmt man den wahren Wind aus scheinbarem Wind und Fahrt?","Als Vektordreieck: wahrer Wind = scheinbarer Wind plus Fahrtvektor (Eigenbewegung).","Beispiel: Schiff 6 kn gegen den Wind, wahrer Wind 10 kn\nscheinbarer Wind = 10 + 6 = 16 kn von vorn\nBei Wind genau von achtern: 10 − 6 = 4 kn scheinbar"],
+["we","Welche Windgeschwindigkeit hat Windstärke 6 Beaufort?","22 bis 27 kn (starker Wind)","Bft 5: 17–21 kn\nBft 6: 22–27 kn\nBft 7: 28–33 kn\nBft 8: 34–40 kn (stürmischer Wind)"],
+["sc","Wie berechnet man einen Gesamtschwerpunkt aus mehreren Massen?","x = Σ(m · x) ÷ Σm","Beispiel: 100 t bei x = 2 m, 50 t bei x = 8 m\nx = (100·2 + 50·8) ÷ 150 = 600 ÷ 150 = 4 m\nDasselbe gilt getrennt für Höhe und Querrichtung."],
+["sc","Wie ändert sich der Schwerpunkt KG beim Zuladen?","KG neu = (M · KG + m · kg) ÷ (M + m)","Beispiel: M = 1000 t, KG = 5 m, zuladen 100 t bei 2 m\n(5000 + 200) ÷ 1100 = 4,73 m\nTief zugeladen senkt den Schwerpunkt."],
+["sc","Wie weit wandert G, wenn ein Gewicht an Bord angehoben wird?","ΔG = m · Höhenänderung ÷ M (nach oben)","Beispiel: 20 t um 6 m anheben, Schiff 1000 t\nΔG = 20 · 6 ÷ 1000 = 0,12 m höher\nDas Gewicht wirkt schon an der Ladebaumspitze."],
+["sc","Wie berechnet man die metazentrische Höhe GM?","GM = KM − KG","Beispiel: KM 7,2 m, KG 5,5 m\nGM = 7,2 − 5,5 = 1,7 m\nGroßes GM: steif, kleines GM: rank und kentergefährdet."],
+["fu","Auf welchen Frequenzen sendet NAVTEX?","518 kHz international (Englisch), 490 kHz national, 4209,5 kHz tropisch.","Meldungen kommen automatisch mit Sendestation und Kennung.\nIm Simulator (Furuno NX-700) treffen sie zufällig ein."],
+["fu","Welche NAVTEX-Meldungsarten lassen sich nicht abschalten?","Navigationswarnungen (A), Wetterwarnungen (B) und Such- und Rettungsmeldungen (D).","Diese Klassen sind sicherheitsrelevant und immer aktiv.\nAndere Klassen, etwa Wettervorhersagen, wählt man gezielt ab."],
+["fu","Wofür wird SafetyNET über Inmarsat-C genutzt?","Weltweite Seeverkehrs-Sicherheitsinformationen (MSI), etwa Wetter, Navigationswarnungen und Seenotmeldungen, als EGC-Nachrichten.","Anders als NAVTEX ist die Reichweite nicht an Küstenstationen gebunden.\nIm Simulator: Furuno FELCOM 15."],
+["fu","Wie dreht sich das Schiff bei „Steuerbord 10“?","Das Ruder wird 10° nach Steuerbord gelegt, das Schiff dreht nach Steuerbord, der Kurs nimmt zu.","Beispiel: Kurs 090°, Rate of Turn nach Steuerbord\nKurs wird 091°, 092° ... bis das Ruder zurückgenommen wird."],
+["st","Wie rechnet man in der Besteckrechnung die Abweitung?","Abweitung = Längenunterschied (Δλ in Minuten) × cos Mittelbreite","Beispiel: Δλ = 1°30′ = 90′, Mittelbreite 60°\nAbweitung = 90 × cos 60° = 90 × 0,5 = 45 sm\nDie Meridiane laufen zu den Polen zusammen, deshalb schrumpft ein Längengrad mit der Breite."],
+["st","Warum erscheint eine Großkreisroute auf der Mercator-Karte gekrümmt?","Der Großkreis ist die kürzeste Verbindung auf der Kugel. Die Karte verzerrt, geradlinig ist dort nur der Kurs mit gleichbleibendem Kurswinkel.","Der Anfangskurs ändert sich laufend, deshalb teilt man die Route in Teilstücke.\nVorteil vor allem bei langen Ost-West-Strecken in hohen Breiten."],
+["st","Wie rechnet man Ortszeit in UTC um?","UTC = Ortszeit − Zeitzone","Beispiel: Zeitzone +2 (Sommerzeit), Ortszeit 14:00\nUTC = 14:00 − 2 h = 12:00 UTC\nFür Westzonen (negativ) addiert man entsprechend."],
+["ko","Wie berechnet man den Kreiselfehler (Gyro Error) mit dem Sonnenazimut?","GE = wahre Peilung (TB) − Kreiselpeilung","Beispiel: TB der Sonne 180°, Kreiselpeilung 178°\nGE = 180° − 178° = +2°\nDanach: TC = Kreiselkurs + GE"],
+["ko","Wie ändert sich die Missweisung mit den Jahren?","Kartenwert plus oder minus (Jahre seit der Karte × jährliche Änderung).","Beispiel: 20° E, Abnahme 8′ pro Jahr, Karte 2018, heute 2026\n8 Jahre × 8′ = 64′ = 1°04′\n20°00′ − 1°04′ = 18°56′ E"],
+["co","Was bedeuten ein, zwei und drei kurze Töne (KVR 34)?","Ein Ton: Ich ändere Kurs nach Steuerbord. Zwei Töne: nach Backbord. Drei Töne: Maschine arbeitet rückwärts.","Die Töne zeigen das Manöver an, wenn sich die Schiffe in Sicht voneinander befinden (KVR 34).\nEin Ton = Steuerbord, zwei Töne = Backbord, drei Töne = Maschine rückwärts."],
+["tn","Woran erkennt man Backbord- und Steuerbordtonnen im IALA-A-Gebiet?","Backbord: rot, Zylinder-Topzeichen. Steuerbord: grün, Kegel-Topzeichen mit Spitze nach oben.","Beim Einlaufen von See bleibt die rote Backbordtonne an Backbord, die grüne an Steuerbord."],
+["tn","Wie sieht eine Nordtonne aus, und wie passiert man sie?","Zwei Kegel mit Spitzen nach oben, schwarz über gelb. Man passiert sie nördlich.","Ost: Kegel Basis an Basis, schwarz-gelb-schwarz, östlich passieren\nSüd: Spitzen nach unten, gelb über schwarz, südlich passieren\nWest: Spitzen aufeinander, gelb-schwarz-gelb, westlich passieren\nMerke: Die Spitzen zeigen immer zum Schwarz."],
+["tn","Wie erkennt man Mitte-Fahrwasser-Zeichen und Einzelgefahrenstellen?","Mitte Fahrwasser: rot-weiß senkrecht gestreift, rote Kugel. Einzelgefahr: schwarz mit rotem Band, zwei schwarze Kugeln.","Mitte-Fahrwasser-Zeichen kann man auf beiden Seiten passieren.\nEine Einzelgefahrenstelle umfährt man in sicherem Abstand."],
+["tn","Wofür verwendet man Palstek und Kreuzknoten?","Palstek: feste Schlaufe, die sich nicht zuzieht. Kreuzknoten: verbindet zwei gleich dicke Leinen.","Der Palstek lässt sich auch nach Belastung wieder lösen.\nBei ungleich dicken Leinen eignet sich der Schotstek besser als der Kreuzknoten."],
+["we","Wie rechnet der Windrechner den scheinbaren in den wahren Wind um?","Quer = AWS · sin(AWA), Längs = AWS · cos(AWA) − Fahrt, TWS = √(Quer² + Längs²)","Beispiel: AWS 15 kn, AWA 90°, Fahrt 6 kn\nQuer = 15, Längs = 0 − 6 = −6\nTWS = √(225 + 36) = √261 ≈ 16,2 kn"],
+["we","Wie drehen sich Wind und Isobaren um Hoch und Tief auf der Nordhalbkugel?","Um ein Hoch im Uhrzeigersinn (Wind strömt heraus), um ein Tief gegen den Uhrzeigersinn (Wind strömt hinein).","Auf der Südhalbkugel ist es umgekehrt.\nBuys-Ballot auf der Nordhalbkugel: Wind im Rücken, dann liegt das Tief links, etwas nach vorn."],
+["an","Wie rechnet der Ankerrechner die empfohlene Kettenlänge?","D = Wassertiefe + Tide + Bughöhe. Länge = (15 m + 2 × D) × Windzuschlag. Scope = Länge ÷ D.","Beispiel: 4 m Wasser, 1 m Tide, 1 m Bug\nD = 6 m, Basis = 15 + 2 · 6 = 27 m\nScope = 27 ÷ 6 = 4,5 : 1\nLeine plus Kette: 15 m + 4 × D\nWindzuschlag: ×1,25 bis 40 kn, ×1,5 bis 50 kn, ×2 bei Sturm"],
+["an","Was versteht man beim Ankern unter Scope?","Das Verhältnis von ausgebrachter Kette zur effektiven Tiefe.","Effektive Tiefe = Wassertiefe + Tide bis Hochwasser + Bughöhe\nBeispiel: 30 m Kette bei 6 m effektiver Tiefe = Scope 5 : 1\nDer Anker hält am besten, wenn der Zug flach am Grund ankommt."],
+["an","Wie berechnet man die geografische Sichtweite eines Feuers?","Sichtweite = 2,08 · √Augeshöhe + 2,08 · √Feuerhöhe (in sm, Höhen in m)","Beispiel: Auge 4 m, Feuer 25 m\n2,08 · 2 = 4,16 sm\n2,08 · 5 = 10,40 sm\nSumme = 14,56 sm\nDie Tragweite des Feuers kann kleiner sein (Leuchtfeuerverzeichnis)."],
+["an","Wie weit reicht der Radarhorizont?","Radarhorizont = 2,21 · √Antennenhöhe (sm, Höhe in m)","Beispiel: Antenne 16 m\n2,21 · √16 = 2,21 · 4 = 8,84 sm\nReichweite zu einem Ziel: Horizont der Antenne plus Horizont des Ziels."],
+["an","Was bedeuten CPA und TCPA im Radar?","CPA: geringster zu erwartender Passierabstand. TCPA: Zeit bis zu diesem Punkt.","Beispiel: CPA 0,3 sm in TCPA 12 min bedeutet enge Annäherung in 12 Minuten.\nAIS liefert dazu Name, Kurs und Fahrt des anderen Schiffes."],
+["an","Was macht die Ankerwache der Sailing App?","Sie überwacht per GPS, ob das Boot einen festgelegten Radius um die Ankerposition verlässt, und schlägt dann Alarm.","Der Radius richtet sich nach ausgebrachter Kette und Bootslänge.\nSo bemerkt man Ankerslippen auch nachts."]
+];
+
+/* ===== Hilfsfunktionen ===== */
+const $=s=>document.querySelector(s);
+const show=id=>["setup","play","end"].forEach(x=>$("#"+x).hidden=x!==id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let cfg={n:10,t:0,cats:new Set(Object.keys(C))};
+const N=[5,10,20,0], T=[[0,"Ohne"],[20,"20 s"],[45,"45 s"],[90,"90 s"]];
+
+function chips(box,items,isOn,onClick){
+  box.innerHTML="";
+  items.forEach(([v,label])=>{
+    const b=document.createElement("button");b.className="chip";b.type="button";
+    b.setAttribute("aria-pressed",isOn(v));
+    b.innerHTML=label;
+    b.onclick=()=>{onClick(v);draw()};
+    box.appendChild(b);
+  });
+}
+function pool(){return Q.filter(q=>cfg.cats.has(q[0]))}
+function draw(){
+  chips($("#nChips"),N.map(v=>[v,v?v+" Fragen":"Alle"]),v=>cfg.n===v,v=>cfg.n=v);
+  chips($("#tChips"),T,v=>cfg.t===v,v=>cfg.t=v);
+  chips($("#cChips"),Object.entries(C).map(([k,n])=>[k,`<span class="ti">${IC[k]}</span><span class="tx"><b>${n}</b><small>${Q.filter(q=>q[0]===k).length} Karten</small></span>`]),
+    k=>cfg.cats.has(k),k=>cfg.cats.has(k)?cfg.cats.delete(k):cfg.cats.add(k));
+  const p=pool().length, n=cfg.n?Math.min(cfg.n,p):p;
+  $("#avail").textContent=p?`${p} Karten verfügbar, ${n} kommen dran.`:"Wähle mindestens eine Kategorie.";
+  $("#go").disabled=!p;
+  $("#stN").textContent=n;$("#stC").textContent=cfg.cats.size+" / "+Object.keys(C).length;$("#stT").textContent=cfg.t?cfg.t+" s":"Ohne";
+}
+$("#all").onclick=()=>{cfg.cats=new Set(Object.keys(C));draw()};
+$("#none").onclick=()=>{cfg.cats.clear();draw()};
+
+/* ===== Ablauf ===== */
+let deck=[],i=0,flipped=false,late=false,res=[],tick=null,left=0;
+
+function start(list){
+  deck=list;i=0;res=[];show("play");load();
+}
+$("#go").onclick=()=>{const p=shuffle(pool());start(cfg.n?p.slice(0,cfg.n):p)};
+
+function load(){
+  clearInterval(tick);flipped=false;late=false;
+  const q=deck[i];
+  $("#card").classList.remove("flip");
+  $("#cnt").textContent=`Karte ${i+1} von ${deck.length}`;
+  $("#prog").style.width=(i/deck.length*100)+"%";
+  $("#ftag").innerHTML=$("#btag").innerHTML=meta(q[0]);
+  $("#fq").textContent=q[1];$("#ba").textContent=q[2];$("#be").textContent=q[3];
+  $("#late").hidden=true;
+  $("#acts").innerHTML="";
+  const tw=$("#tbarw");tw.hidden=!cfg.t;$("#clock").textContent="";
+  if(cfg.t){
+    left=cfg.t;tw.classList.remove("low");
+    const bar=$("#tbar");bar.style.transition="none";bar.style.width="100%";
+    void bar.offsetWidth;bar.style.transition="";
+    const upd=()=>{$("#clock").textContent=left+" s";bar.style.width=Math.max(0,(left-1)/cfg.t*100)+"%";tw.classList.toggle("low",left<=5)};
+    upd();
+    tick=setInterval(()=>{left--;if(left<=0){clearInterval(tick);$("#clock").textContent="0 s";bar.style.width="0";timeUp()}else upd()},1000);
+  }
+}
+function flip(){
+  if(flipped)return;flipped=true;clearInterval(tick);
+  $("#card").classList.add("flip");
+  const a=$("#acts");
+  if(late){a.innerHTML='<button class="btn one" id="nx">Weiter</button>';$("#nx").onclick=()=>rate(false)}
+  else{a.innerHTML='<button class="btn no" id="n">Nicht gewusst</button><button class="btn yes" id="y">Gewusst</button>';
+    $("#n").onclick=()=>rate(false);$("#y").onclick=()=>rate(true)}
+}
+function timeUp(){late=true;$("#late").hidden=false;flip()}
+function rate(ok){
+  if(!flipped)return;
+  res.push({q:deck[i],ok});
+  if(++i<deck.length)load();else finish();
+}
+$("#card").onclick=flip;
+$("#quit").onclick=()=>{clearInterval(tick);res.length?finish():(show("setup"),draw())};
+document.addEventListener("keydown",e=>{
+  if($("#play").hidden)return;
+  if(e.code==="Space"){e.preventDefault();flip()}
+  else if(flipped&&!late&&e.key==="ArrowRight")rate(true);
+  else if(flipped&&e.key==="ArrowLeft")rate(false);
+});
+
+function finish(){
+  clearInterval(tick);show("end");
+  const ok=res.filter(r=>r.ok).length,tot=res.length,pc=Math.round(ok/tot*100);
+  $("#sc").textContent=pc+" %";
+  $("#scs").textContent=`${ok} von ${tot} Karten gewusst`;
+  $("#sOk").textContent=ok;$("#sNo").textContent=tot-ok;$("#sAll").textContent=tot;
+  const by={};res.forEach(r=>{const k=r.q[0];(by[k]=by[k]||[0,0]);by[k][1]++;if(r.ok)by[k][0]++});
+  $("#rl").innerHTML=Object.entries(by).map(([k,[a,b]])=>
+    `<div class="rr"><div><span>${C[k]}</span><span>${a}/${b}</span></div><div class="bar"><i style="width:${a/b*100}%"></i></div></div>`).join("");
+  const miss=res.filter(r=>!r.ok).map(r=>r.q);
+  $("#again").hidden=!miss.length;
+  $("#again").onclick=()=>start(shuffle(miss));
+}
+$("#new").onclick=()=>{show("setup");draw()};
+
+draw();
+const fbCheck=()=>{if(!document.querySelector(".nt-header"))$("#fb").hidden=false};
+addEventListener("load",()=>setTimeout(fbCheck,700));
+</script>
+<script src="/assets/navtool-global.js"></script>
+</body>
+</html>

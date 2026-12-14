@@ -1,0 +1,29 @@
+/* NavTool – gemeinsame Design-Ebene: Violett · Mint · Gelb, handgeschriebene Akzente, federnde Bewegung */
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap");
+:root{
+  --nt-violet:#7c3aed; --nt-violet-deep:#2a0f5e; --nt-mint:#7cf2b6; --nt-yellow:#ffe14d; --nt-pink:#ff9bd6; --nt-cream:#fff4dc;
+  --nt-spring:cubic-bezier(.34,1.56,.64,1); --nt-out:cubic-bezier(.2,.8,.2,1);
+  --nt-hand:"Caveat","Bradley Hand","Segoe Print",cursive;
+}
+::selection{background:var(--nt-yellow);color:#1a0b2e}
+html{accent-color:var(--nt-mint);scrollbar-color:#5b3ea8 transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#4b3490;border-radius:10px}
+/* handgeschriebene Kleinüberschriften */
+.nt-eyebrow,.eyebrow,.kicker,.cr-head .kicker,.nt-kicker{font-family:var(--nt-hand)!important;font-size:1.25em;letter-spacing:.02em!important;text-transform:none!important;font-weight:700}
+/* Buttons: runder, federnd */
+.nt-btn,.nt-login,.btn,button.chip,a.chip,.chip,.nt-app-btn,.nt-lang>button{transition:transform .35s var(--nt-spring),background .2s,border-color .2s,color .2s,box-shadow .2s!important}
+.nt-btn:hover,a.chip:hover,button.chip:hover,.chip:hover,.nt-login:hover,.nt-app-btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.nt-btn:active,.chip:active,.nt-login:active{transform:scale(.96)}
+/* Einlauf-Animation: gestaffelt, mit Delay */
+@keyframes nt-up{from{opacity:0;transform:translateY(22px) rotate(.4deg)}to{opacity:1;transform:none}}
+@keyframes nt-pop{from{opacity:0;transform:scale(.85) rotate(-2deg)}to{opacity:1;transform:none}}
+main>section,main>.cr-section,.nt-hero>*{animation:nt-up .8s var(--nt-out) both}
+main>section:nth-child(2),main>.cr-section:nth-child(2){animation-delay:.08s}
+main>section:nth-child(3),main>.cr-section:nth-child(3){animation-delay:.16s}
+main>section:nth-child(4),main>.cr-section:nth-child(4){animation-delay:.24s}
+.nt-hero>*:nth-child(2){animation-delay:.1s}.nt-hero>*:nth-child(3){animation-delay:.2s}.nt-hero>*:nth-child(4){animation-delay:.3s}
+.x-card,.x-letter,.nt-card,.card{transition:transform .4s var(--nt-spring),border-color .2s}
+.x-card:hover,.nt-card:hover{transform:translateY(-4px) rotate(-.6deg)}
+/* Logo im Header: schreibt sich bei jedem Seitenaufbau neu */
+.nt-logo img{transition:transform .4s var(--nt-spring)}.nt-logo:hover img{transform:rotate(-2deg) scale(1.05)}
+@media (prefers-reduced-motion:reduce){main>section,main>.cr-section,.nt-hero>*{animation:none}.nt-btn:hover,.chip:hover{transform:none}}

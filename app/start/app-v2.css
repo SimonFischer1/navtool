@@ -1,0 +1,34 @@
+/* V18 · App-Redesign nach Mockup: Farben der Hauptwebsite (#08050c, Mint #7cf2b6) */
+:root{--bg:#08050c;--g:rgba(20,13,33,.78);--g2:#1d162a;--ac:#7cf2b6;--lb2:#9b84c6;--sep:rgba(124,242,182,.13);--line:rgba(124,242,182,.16);--tab:calc(86px + var(--sab))}
+html,body{background:#08050c}
+body{background:radial-gradient(520px 340px at 85% -40px,rgba(124,242,182,.16),transparent 70%),radial-gradient(420px 300px at -10% 30%,rgba(124,242,182,.07),transparent 70%),#08050c;background-attachment:fixed}
+.top{background:linear-gradient(#08050c 55%,transparent)}.top.sc{background:rgba(8,5,12,.78);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.nlogo{width:34px;height:34px;border-radius:10px;box-shadow:0 0 0 1px rgba(124,242,182,.4),0 6px 18px rgba(124,242,182,.18)}.brand .logo{height:17px;max-width:none}
+#navt{max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero{position:relative;padding:14px 2px 18px}.hero small{color:var(--ac);font-weight:700;letter-spacing:.02em}
+.hero h1{font-size:clamp(38px,11.5vw,52px);line-height:1.02;font-weight:850;letter-spacing:-.035em}.hero h1 em{font-style:normal;color:var(--ac);text-shadow:0 0 34px rgba(124,242,182,.45)}
+.stat{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;color:var(--lb2)}.stat i{width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 0 rgba(124,242,182,.6);animation:pls 2s infinite}.stat.off i{background:#ffb454;animation:none}
+@keyframes pls{70%{box-shadow:0 0 0 9px rgba(124,242,182,0)}}
+.boat{position:absolute;right:-6px;top:4px;width:min(40vw,170px);fill:rgba(124,242,182,.14);stroke:var(--ac);stroke-width:1.6;opacity:.9;animation:bob 5s ease-in-out infinite;transform-origin:50% 90%}
+.boat .s1{fill:rgba(124,242,182,.3)}.boat .wv{fill:none;stroke-dasharray:6 5;animation:wv 3s linear infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(2.5deg)}}@keyframes wv{to{stroke-dashoffset:-22}}
+.search{height:50px;border-radius:16px;background:rgba(20,13,33,.8);border:1px solid var(--line);margin-bottom:16px}.search:focus-within{border-color:var(--ac);box-shadow:0 0 0 4px rgba(124,242,182,.1)}
+#chips{display:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:calc(var(--tab) + 18px)}
+.tile{position:relative;display:flex;flex-direction:column;gap:12px;min-height:128px;padding:16px 14px 14px;text-align:left;border-radius:20px;background:var(--g);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;overflow:hidden;animation:tin .65s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i,0)*55ms + 120ms);transition:transform .35s var(--sp),border-color .25s,background .25s}
+.tile:before{content:"";position:absolute;inset:0;background:radial-gradient(120px 90px at 0 0,color-mix(in srgb,var(--c,#7cf2b6) 22%,transparent),transparent);pointer-events:none}
+.tile:active{transform:scale(.96);border-color:var(--ac)}.tile.off{opacity:.5}
+@keyframes tin{from{opacity:0;transform:translateY(22px) scale(.94)}}
+.tile .ico{width:42px;height:42px;border-radius:13px;background:rgba(124,242,182,.1);border:1px solid var(--line);color:var(--ac);box-shadow:none}.tile .ico svg{width:24px;height:24px}
+.tile .rt b{font-size:16px;font-weight:700}.tile .rt small{font-size:12.5px;-webkit-line-clamp:2}.tile .ob{display:none}
+.tile .chev{position:absolute;right:10px;bottom:12px;width:16px;height:16px;margin:0}
+.tile .star{position:absolute;right:4px;top:4px;width:36px;height:36px;font-size:18px}
+.tile .new{font-size:9px;padding:1px 6px}
+.gp{border:1px solid var(--line);border-radius:20px}.gp.lnk{width:100%;text-align:left}.bt.pri,.bt.sel,.new{background:var(--ac);color:#0f071e}
+.back{max-width:140px;margin:-4px 0 14px;flex:none}
+#tabbar{left:12px;right:12px;max-width:460px;border-radius:28px;background:rgba(14,9,22,.82);border:1px solid var(--line);box-shadow:0 14px 44px rgba(0,0,0,.6),0 0 0 .5px rgba(124,242,182,.08)}
+#tabbar button.on{color:var(--ac)}#tabbar button.on svg{fill:rgba(124,242,182,.22);filter:drop-shadow(0 0 8px rgba(124,242,182,.55))}
+#tabind{background:rgba(124,242,182,.1)!important;border:1px solid var(--line)}
+#toast,.state.ok{border-color:var(--line)}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){.tile,.boat,.stat i{animation:none}}

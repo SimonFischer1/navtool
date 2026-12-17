@@ -1,0 +1,13 @@
+/* NAVTOOL V18 · Website-Auffrischung */
+.hero-logo{margin:20px 0 24px;line-height:0}.hero-logo img{width:min(100%,640px);height:auto;filter:drop-shadow(0 0 40px rgba(124,242,182,.28));animation:hl 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hl{from{opacity:0;transform:translateY(18px);clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.hero{position:relative}.hero:before{content:"";position:absolute;inset:-60px -10% auto;height:420px;background:radial-gradient(60% 100% at 50% 0,rgba(124,242,182,.14),transparent 70%);pointer-events:none}
+.hero-sub{color:#b3a3d4}
+.nt-btn.primary{background:linear-gradient(135deg,#7cf2b6,#4fe0a0);box-shadow:0 16px 40px rgba(124,242,182,.25)}.nt-btn.primary:hover{box-shadow:0 20px 54px rgba(124,242,182,.4)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.tool-card{position:relative;overflow:hidden;border-radius:22px;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .35s}
+.tool-card:before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0),rgba(124,242,182,.16),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.tool-card:hover{transform:translateY(-6px);border-color:rgba(124,242,182,.5);box-shadow:0 26px 60px rgba(0,0,0,.45),0 0 0 1px rgba(124,242,182,.2)}.tool-card:hover:before{opacity:1}
+.nt-foot img,.nt-foot-brand img{height:30px;width:auto}
+@media(max-width:700px){.hero-logo img{width:92%}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero-logo img{animation:none}}

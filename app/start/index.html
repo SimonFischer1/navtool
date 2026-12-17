@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="NavTool">
+  <title>NavTool App</title>
+  <link rel="icon" type="image/png" href="/pic/allgemein/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/pic/allgemein/icon-180.png">
+  <script>
+    /* Theme vor dem ersten Zeichnen setzen (kein Aufblitzen) */
+    (function(){try{var m=localStorage.getItem('nt-theme')||'auto',d=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#000000':'#ffffff'}catch(e){}})();
+  </script>
+  <script src="/assets/nt-splash.js" data-mode="app"></script>
+  <link rel="stylesheet" href="app.css?v=22">
+</head>
+<body>
+
+  <main id="shell">
+
+    <!-- START -->
+    <section class="view" id="v-home">
+      <header class="hd">
+        <div class="hi"><h1 id="hi">Moin 👋</h1><p>Alles für die Seefahrt</p></div>
+        <div class="hb">
+          <button id="theme" class="rb" type="button" aria-label="Hell / Dunkel umschalten"></button>
+          <button id="avatar" class="rb av" type="button" aria-label="Profil"></button>
+        </div>
+      </header>
+
+      <div class="sr">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+          <input id="q" type="search" placeholder="Suche in NavTool …" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        </label>
+        <button id="flt" class="fb" type="button" aria-label="Nur offline verfügbare Bereiche" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+        </button>
+      </div>
+
+      <div id="resume"></div>
+
+      <div id="browse">
+        <div class="sec"><h2>Bereiche</h2><button id="all" class="more" type="button">Alle ansehen</button></div>
+        <div id="chips" aria-label="Kategorien"></div>
+        <div id="rail"></div>
+        <div class="sec"><h2>Beliebte Themen</h2></div>
+        <div id="topics"></div>
+      </div>
+      <div id="results" hidden></div>
+      <p class="none" id="none" hidden>Nichts gefunden. Versuche „KVR“, „Wolken“ oder „Kompass“.</p>
+    </section>
+
+    <!-- FAVORITEN -->
+    <section class="view" id="v-fav" hidden>
+      <header class="hd"><div class="hi"><h1>Favoriten</h1><p>Deine gemerkten Bereiche</p></div></header>
+      <div id="favgrid"></div>
+      <div class="empty" id="favnone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.600-7.500 10.200-7.500 10.200z"/></svg><b>Noch keine Favoriten</b><span>Tippe bei einem Bereich auf das Herz, dann findest du ihn hier.</span></div>
+    </section>
+
+    <!-- PROFIL -->
+    <section class="view" id="v-me" hidden>
+      <header class="hd"><div class="hi"><h1 id="meT">Profil</h1><p>Konto, Darstellung &amp; Offline</p></div></header>
+      <div class="gp" id="acc"></div>
+      <div class="gp" id="themecard"></div>
+      <div class="gp" id="langcard"></div>
+      <div class="gp off" aria-labelledby="offT">
+        <div class="off-top">
+          <div><h3 id="offT">Offline-Inhalte</h3><p id="offText">Wird geprüft…</p></div>
+          <span class="state" id="state">–</span>
+        </div>
+        <div class="meter"><i id="bar"></i></div>
+        <button class="bt pri" id="prep" type="button">Alle Inhalte laden</button>
+        <small id="inst" class="inst">Nach dem Laden läuft die App auch ohne Netz.</small>
+        <details><summary>Details</summary><ul id="offList"></ul></details>
+      </div>
+      <div class="gp">
+        <div class="kv"><span>Version</span><b id="ver">2.5</b></div>
+        <p id="anote" class="mu">Keine neuen Hinweise.</p>
+        <small id="stamp" class="mu"></small>
+      </div>
+      <a class="gp lnk" href="/status/" target="_blank"><span>Status aller Bereiche</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+    </section>
+  </main>
+
+  <!-- Tab-Leiste -->
+  <nav id="tabbar" aria-label="Hauptnavigation">
+    <button data-v="home" class="on" type="button" aria-label="Start"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Start</span></button>
+    <button data-v="map" type="button" aria-label="Karte"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Karte</span></button>
+    <button data-v="fav" type="button" aria-label="Favoriten"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.600-7.500 10.200-7.500 10.200z"/></svg><span>Favoriten</span></button>
+    <button data-v="me" type="button" aria-label="Profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.700-5.800 7-5.800s6.200 1.800 7 5.800"/></svg><span>Profil</span></button>
+  </nav>
+
+  <!-- Detailseite (wie im Mockup) -->
+  <div id="detail" class="layer" aria-hidden="true"></div>
+
+  <!-- Werkzeug-Ansicht -->
+  <div id="viewer" class="layer" aria-hidden="true">
+    <header class="vbar">
+      <button id="back" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Zurück</span></button>
+      <b id="vtitle"></b><i></i>
+    </header>
+    <iframe id="frame" src="about:blank" title="NavTool App Inhalt"></iframe>
+    <div class="edge"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="/assets/navtool-global.js"></script>
+  <script src="app.js?v=22"></script>
+</body>
+</html>
